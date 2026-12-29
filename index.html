@@ -31,10 +31,35 @@ html,body{margin:0;padding:0;background:#f5eafa;font-family:Tahoma,Arial,sans-se
 button{border:0;border-radius:10px;padding:10px 16px;background:#673b83;color:white;font-size:14px}
 @media print{
  @page{size:A4 portrait;margin:0}
- html,body{background:white}
- .actions{display:none}
- .wrap{width:100%;max-width:none}
- .tick{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ html,body{
+   width:210mm!important;height:297mm!important;
+   margin:0!important;padding:0!important;
+   background:#fff!important;overflow:hidden!important;
+ }
+ .actions{display:none!important}
+ .wrap{
+   position:relative!important;
+   width:198mm!important;
+   height:297mm!important;
+   max-width:none!important;
+   margin:0 auto!important;
+   padding:0!important;
+   overflow:hidden!important;
+   break-inside:avoid!important;
+   page-break-inside:avoid!important;
+   break-after:avoid-page!important;
+   page-break-after:avoid!important;
+ }
+ .poster{
+   display:block!important;
+   width:100%!important;
+   height:100%!important;
+   object-fit:fill!important;
+ }
+ .tick{
+   print-color-adjust:exact!important;
+   -webkit-print-color-adjust:exact!important;
+ }
 }
 </style>
 </head>
