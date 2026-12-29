@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wardi-weekly-v6';
+const CACHE_NAME = 'azkari-cache-v9';
 
 const APP_FILES = [
   './',
@@ -10,32 +10,57 @@ const APP_FILES = [
 ];
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
 
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(APP_FILES).catch(() => Promise.resolve())
-    )
-  );
+    await Promise.all(APP_FILES.map(async file => {
+      try {
+        const response = await fetch(file, {
+          cache: 'reload'
+        });
+
+        if (response.ok) {
+          await cache.put(file, response);
+        }
+      } catch (_) {}
+    }));
+
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
 
-      await Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith('wardi-weekly-') &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
-      );
+    await Promise.all(
+      keys
+        .filter(key => key !== CACHE_NAME)
+        .map(key => caches.delete(key))
+    );
 
-      await self.clients.claim();
-    })()
-  );
+    await self.clients.claim();
+
+    const clients = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
+
+    clients.forEach(client => {
+      client.postMessage({
+        type: 'AZKARI_UPDATED'
+      });
+    });
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (
+    event.data &&
+    event.data.type === 'SKIP_WAITING'
+  ) {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', event => {
@@ -50,50 +75,59 @@ self.addEventListener('fetch', event => {
   // تحديث صفحات HTML من الإنترنت أولاً
   if (
     request.mode === 'navigate' ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('/')
+    url.pathname.endsWith('/index.html') ||
+    url.pathname === '/'
   ) {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, {
+          cache: 'no-store'
+        });
 
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(request, copy);
-            });
-          }
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(CACHE_NAME);
 
-          return response;
-        })
-        .catch(async () => {
-          return (
-            await caches.match(request) ||
-            await caches.match('./index.html') ||
-            Response.error()
+          await cache.put(
+            './index.html',
+            fresh.clone()
           );
-        })
-    );
+        }
+
+        return fresh;
+
+      } catch (_) {
+        return (
+          await caches.match(request) ||
+          await caches.match('./index.html')
+        );
+      }
+    })());
 
     return;
   }
 
-  // الملفات الثابتة: الكاش أولاً
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+  // الصور والملفات الأخرى
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
 
-      return fetch(request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
+    if (cached) return cached;
 
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(request, copy);
-          });
-        }
+    try {
+      const fresh = await fetch(request);
 
-        return response;
+      if (fresh && fresh.ok) {
+        const cache = await caches.open(CACHE_NAME);
+
+        cache.put(request, fresh.clone());
+      }
+
+      return fresh;
+
+    } catch (_) {
+      return new Response('', {
+        status: 503,
+        statusText: 'Offline'
       });
-    })
-  );
+    }
+  })());
 });
