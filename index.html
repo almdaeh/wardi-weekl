@@ -10,7 +10,18 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#f5eafa;font-family:Tahoma,Arial,sans-serif}
-.wrap{position:relative;width:100%;max-width:900px;margin:auto;line-height:0}
+.wrap{position:relative;width:100%;max-width:900px;margin:14px auto 0;line-height:0}
+.ticker{margin:60px auto 0;max-width:900px;overflow:hidden;white-space:nowrap;background:var(--ticker-bg,#eadcf3);color:var(--ticker-text,#542078);border:1px solid #d5b8e5;border-radius:12px;padding:11px 0;line-height:1.5;font-weight:700}
+.ticker-track{display:inline-flex;align-items:center;gap:18px;min-width:max-content;animation:tickerMove var(--ticker-speed,35s) linear infinite}
+.ticker-track span{display:inline-block}.ticker-track .stars{color:var(--ticker-stars,#c18a20);letter-spacing:3px}
+@keyframes tickerMove{from{transform:translateX(50vw)}to{transform:translateX(-100%)}}
+.ticker-settings{display:grid;gap:10px;text-align:right;margin:12px 0}
+.ticker-settings label{display:grid;gap:5px}
+.ticker-settings input,.ticker-settings textarea{width:100%;padding:8px;border:1px solid #c9acd9;border-radius:8px}
+.ticker-settings input[type=color]{height:42px;padding:3px}
+.bead-button{width: min(64vw,230px);height:min(64vw,230px);border-radius:50%;border:10px solid #d9c2e8;background:radial-gradient(circle at 35% 28%,#fff 0,#e8d6f2 28%,#8c5ba7 72%,#56306d 100%);color:#fff;font-size:clamp(44px,12vw,68px);font-weight:900;text-shadow:0 2px 5px #39204788;box-shadow:inset 0 5px 15px #fff9,inset 0 -9px 18px #32134288,0 8px 18px #32134244;display:grid;place-items:center;margin:18px auto;touch-action:manipulation}
+.bead-button:active{transform:scale(.97)}
+.bead-hint{font-size:13px;opacity:.75}
 .poster{display:block;width:100%;height:auto}
 .tick{position:absolute;z-index:3;transform:translate(-50%,-50%);aspect-ratio:1;margin:0;padding:0;appearance:none;-webkit-appearance:none;border:2px solid #573275;border-radius:24%;background:rgba(255,255,255,.08);cursor:pointer;display:grid;place-items:center;line-height:1}
 .tick:checked{background:#ead8f8;border-color:#542078}
@@ -49,7 +60,7 @@ body[data-accent="green"]{--accent:#28734c}
 @media print{
  @page{size:A4 portrait;margin:0}
  html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
- .actions,.app-menu,.modal,.adhkar-hit{display:none!important}
+ .actions,.app-menu,.modal,.adhkar-hit,.ticker{display:none!important}
  .wrap{position:fixed!important;left:6mm!important;top:0!important;width:198mm!important;height:297mm!important;max-width:none!important;overflow:hidden!important;break-inside:avoid!important}
  .poster{position:absolute!important;inset:0!important;width:198mm!important;height:297mm!important;object-fit:fill!important}
  .tick{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
@@ -63,9 +74,11 @@ body[data-accent="green"]{--accent:#28734c}
   <button onclick="chooseColors()">🎨 تغيير ألوان الواجهة</button>
   <button onclick="toggleDark()">🌙 الوضع الليلي</button>
   <button onclick="openSettings()">✏️ تعديل الأذكار والأعداد</button>
+  <button onclick="openTickerSettings()">📜 خصائص الشريط المتحرك</button>
   <button onclick="shareApp()">📤 شارك أذكاري مع غيرك للأجر والثواب</button>
  </div>
 </div>
+<div class="ticker" id="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
 <div class="wrap" id="posterWrap">
  <img class="poster" src="poster.png" alt="لوحة الورد الأسبوعي">
 </div>
@@ -79,13 +92,13 @@ body[data-accent="green"]{--accent:#28734c}
   <button class="close-modal" onclick="closeModal('counterModal')">إغلاق ✕</button>
   <h2 id="counterTitle">الاستغفار</h2>
   <div class="counter-value" id="counterValue">0</div>
+  <button type="button" class="bead-button" aria-label="اضغط للتسبيح" onclick="addCount(1)"><span id="beadValue">0</span></button>
+  <div class="bead-hint">اضغط على المسبحة لإضافة تسبيحة واحدة</div>
   <div class="counter-target" id="counterTarget"></div>
   <div class="progress"><span id="counterProgress"></span></div>
   <div id="counterStatus">واصل الذكر، جعل الله ذلك في ميزان حسناتك</div>
   <div class="counter-actions">
-   <button onclick="addCount(1)">+١</button><button onclick="addCount(10)">+١٠</button>
-   <button onclick="addCount(100)">+١٠٠</button>
-   <button class="secondary" onclick="resetCount()">تصفير عداد اليوم</button>
+   <button class="secondary" onclick="resetCount()">تصفير العداد</button>
   </div>
  </div>
 </div>
@@ -97,12 +110,30 @@ body[data-accent="green"]{--accent:#28734c}
   <button onclick="saveSettings()">حفظ التعديلات</button>
  </div>
 </div>
+<div class="modal" id="tickerModal">
+ <div class="modal-card">
+  <button class="close-modal" onclick="closeModal('tickerModal')">إغلاق ✕</button>
+  <h2>خصائص الشريط المتحرك</h2>
+  <div class="ticker-settings">
+   <label>الأذكار (كل ذكر في سطر)<textarea id="tickerWords" rows="5"></textarea></label>
+   <label>عدد النجوم بين الأذكار<input id="tickerStars" type="number" min="1" max="10"></label>
+   <label>سرعة الشريط (بالثواني)<input id="tickerSpeed" type="number" min="5" max="180"></label>
+   <label>لون الكلمات<input id="tickerTextColor" type="color"></label>
+   <label>لون النجوم<input id="tickerStarColor" type="color"></label>
+   <label>لون خلفية الشريط<input id="tickerBgColor" type="color"></label>
+  </div>
+  <button onclick="saveTickerSettings()">حفظ خصائص الشريط</button>
+ </div>
+</div>
 <script>
 const CHECK_KEY='wardi-weekly-2027-01-01-final-v2';
 const COUNT_KEY='azkari-counts-v2';
 const SETTINGS_KEY='azkari-settings-v2';
 const namesDefault=['الاستغفار','الصلاة الإبراهيمية','الصلاة على النبي','الحمد لله'];
 const targetsDefault=[5000,500,1000,1000];
+const TICKER_KEY='azkari-ticker-settings-v1';
+const tickerDefaults={words:['سبحان الله','الحمد لله','لا إله إلا الله','الله أكبر','أستغفر الله العظيم','اللهم صل على محمد وآل محمد'],stars:3,speed:35,text:'#542078',star:'#c18a20',bg:'#eadcf3'};
+let tickerSettings=load(TICKER_KEY,tickerDefaults);
 const positions=[
  [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
  [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
@@ -144,17 +175,28 @@ function shareApp(){const t='أذكاري 🌿 شارك التطبيق مع من
 function dayKey(i){return new Date().toISOString().slice(0,10)+'-'+i}
 function count(i){return Number(counts[dayKey(i)]||0)}
 function openCounter(i){active=i;renderCounter();document.getElementById('counterModal').classList.add('show');closeMenu()}
-function renderCounter(){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),v=count(active);document.getElementById('counterTitle').textContent=settings.names[active];document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('counterTarget').textContent='العدد المطلوب: '+target.toLocaleString('ar-IQ');document.getElementById('counterProgress').style.width=Math.min(100,v/target*100)+'%';document.getElementById('counterStatus').textContent=v>=target?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓':'واصل الذكر، جعل الله ذلك في ميزان حسناتك'}
-function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]);counts[dayKey(active)]=Math.min(target,count(active)+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(count(active)>=target){const day=(new Date().getDay()+6)%7;const index=42+active*7+day;if(checks[index]){checks[index].checked=true;saveChecks()}alert('تقبل الله منك، اكتمل الذكر ووُضعت علامة الصح')}renderCounter()}
+function renderCounter(){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),v=count(active);document.getElementById('counterTitle').textContent=settings.names[active];document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('beadValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('counterTarget').textContent='العدد المطلوب: '+target.toLocaleString('ar-IQ');document.getElementById('counterProgress').style.width=Math.min(100,v/target*100)+'%';document.getElementById('counterStatus').textContent=v>=target?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓':'واصل الذكر، جعل الله ذلك في ميزان حسناتك'}
+function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]);const before=count(active);counts[dayKey(active)]=Math.min(target,before+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(before<target&&count(active)>=target){const day=(new Date().getDay()+6)%7;const index=42+active*7+day;if(checks[index]){checks[index].checked=true;saveChecks()}alert('تقبل الله منك، اكتمل الذكر ووُضعت علامة الصح')}renderCounter()}
 function resetCount(){if(!confirm('هل تريد تصفير عداد هذا الذكر لهذا اليوم؟'))return;delete counts[dayKey(active)];localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter()}
 function openSettings(){closeMenu();const host=document.getElementById('settingsFields');host.innerHTML='';settings.names.forEach((n,i)=>{const box=document.createElement('div');box.className='settings-line';box.innerHTML=`<label>${namesDefault[i]}</label><input id="name${i}" aria-label="اسم الذكر" value="${String(n).replaceAll('"','&quot;')}"><label>العدد المطلوب</label><input id="target${i}" type="number" min="1" value="${Number(settings.targets[i])||targetsDefault[i]}">`;host.appendChild(box)});document.getElementById('settingsModal').classList.add('show')}
 function saveSettings(){settings.names=settings.names.map((_,i)=>document.getElementById('name'+i).value.trim()||namesDefault[i]);settings.targets=settings.targets.map((_,i)=>Math.max(1,Number(document.getElementById('target'+i).value)||targetsDefault[i]));localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));closeModal('settingsModal');renderCounter()}
+function renderTicker(){
+ const track=document.getElementById('tickerTrack');track.innerHTML='';
+ const words=(tickerSettings.words||tickerDefaults.words).filter(x=>String(x).trim());
+ const stars='★'.repeat(Math.max(1,Math.min(10,Number(tickerSettings.stars)||3)));
+ const sequence=[];words.forEach((word,i)=>{if(i)sequence.push({text:stars,stars:true});sequence.push({text:String(word),stars:false})});
+ [...sequence,...sequence].forEach(item=>{const span=document.createElement('span');span.textContent=item.text;if(item.stars)span.className='stars';track.appendChild(span)});
+ const ticker=document.getElementById('ticker');ticker.style.setProperty('--ticker-speed',Math.max(5,Math.min(180,Number(tickerSettings.speed)||35))+'s');ticker.style.setProperty('--ticker-text',tickerSettings.text||tickerDefaults.text);ticker.style.setProperty('--ticker-stars',tickerSettings.star||tickerDefaults.star);ticker.style.setProperty('--ticker-bg',tickerSettings.bg||tickerDefaults.bg);
+}
+function openTickerSettings(){closeMenu();document.getElementById('tickerWords').value=(tickerSettings.words||tickerDefaults.words).join('\n');document.getElementById('tickerStars').value=tickerSettings.stars||3;document.getElementById('tickerSpeed').value=tickerSettings.speed||35;document.getElementById('tickerTextColor').value=tickerSettings.text||tickerDefaults.text;document.getElementById('tickerStarColor').value=tickerSettings.star||tickerDefaults.star;document.getElementById('tickerBgColor').value=tickerSettings.bg||tickerDefaults.bg;document.getElementById('tickerModal').classList.add('show')}
+function saveTickerSettings(){tickerSettings={words:document.getElementById('tickerWords').value.split('\n').map(x=>x.trim()).filter(Boolean),stars:Math.max(1,Math.min(10,Number(document.getElementById('tickerStars').value)||3)),speed:Math.max(5,Math.min(180,Number(document.getElementById('tickerSpeed').value)||35)),text:document.getElementById('tickerTextColor').value,star:document.getElementById('tickerStarColor').value,bg:document.getElementById('tickerBgColor').value};localStorage.setItem(TICKER_KEY,JSON.stringify(tickerSettings));renderTicker();closeModal('tickerModal')}
 function resetTicks(){if(!confirm('هل تريد مسح جميع علامات الصح؟'))return;checks.forEach(e=>e.checked=false);saveChecks()}
 function addHitAreas(){const ys=[65.5,70.1,74.5,79.0];ys.forEach((y,i)=>{const b=document.createElement('button');b.className='adhkar-hit';b.style.top=(y-2.1)+'%';b.setAttribute('aria-label','فتح عداد '+namesDefault[i]);b.onclick=()=>openCounter(i);wrap.appendChild(b)})}
 addHitAreas();
+renderTicker();
 </script>
 <script>
-if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+if('serviceWorker'in navigator){window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('./sw.js');registration.update().catch(()=>{});}catch(e){}})}
 </script>
 </body>
 </html>
