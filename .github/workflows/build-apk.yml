@@ -7,36 +7,43 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '20.0'
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-        run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-
       - name: Create Android project
+        shell: bash
         run: |
           mkdir -p app/src/main/java/com/almdaeh/azkari
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -46,7 +53,6 @@ jobs:
                   gradlePluginPortal()
               }
           }
-
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
@@ -54,7 +60,6 @@ jobs:
                   mavenCentral()
               }
           }
-
           rootProject.name = "Azkari"
           include ':app'
           EOF
@@ -86,26 +91,46 @@ jobs:
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
               <uses-permission android:name="android.permission.INTERNET"/>
-
               <application
                   android:label="أذكاري"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:usesCleartextTraffic="false">
-
+                  android:icon="@drawable/app_icon"
+                  android:theme="@style/AppTheme">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
-
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
-
                   </activity>
               </application>
           </manifest>
+          EOF
+
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:colorAccent">#D6B45C</item>
+                  <item name="android:statusBarColor">#073D2C</item>
+                  <item name="android:navigationBarColor">#073D2C</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/drawable/app_icon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#073D2C"
+                  android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#D6B45C"
+                  android:pathData="M54,12 L63,38 L90,38 L68,54 L77,81 L54,65 L31,81 L40,54 L18,38 L45,38 Z"/>
+              <path android:fillColor="#FFF4D6"
+                  android:pathData="M54,29 L59,45 L76,45 L62,55 L67,71 L54,61 L41,71 L46,55 L32,45 L49,45 Z"/>
+          </vector>
           EOF
 
           cat > app/src/main/java/com/almdaeh/azkari/MainActivity.java <<'EOF'
@@ -118,7 +143,6 @@ jobs:
           import android.webkit.WebSettings;
 
           public class MainActivity extends Activity {
-
               WebView web;
 
               @Override
@@ -133,7 +157,6 @@ jobs:
                   settings.setDatabaseEnabled(true);
 
                   web.setWebViewClient(new WebViewClient());
-
                   setContentView(web);
 
                   web.loadUrl("https://almdaeh.github.io/wardi-weekl/");
@@ -153,8 +176,10 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Azkari-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
