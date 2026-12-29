@@ -1,5 +1,4 @@
-
-const CACHE_NAME = 'azkari-v8-20261229';
+const CACHE_NAME = 'wardi-weekly-v6';
 
 const APP_FILES = [
   './',
@@ -10,70 +9,89 @@ const APP_FILES = [
   './icons/icon-512.png'
 ];
 
-// تثبيت النسخة الجديدة
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(APP_FILES);
-    })
-  );
-
   self.skipWaiting();
+
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(APP_FILES).catch(() => Promise.resolve())
+    )
+  );
 });
 
-// تفعيل النسخة الجديدة وحذف القديمة
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
+    (async () => {
+      const keys = await caches.keys();
+
+      await Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith('wardi-weekly-') &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
-// تحميل الملفات وتحديث الصفحة
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  const request = event.request;
 
-  const url = new URL(event.request.url);
+  if (request.method !== 'GET') return;
 
-  // تحديث الصفحة الرئيسية دائماً من الإنترنت
-  if (url.origin === self.location.origin &&
-      (url.pathname.endsWith('/') ||
-       url.pathname.endsWith('/index.html'))) {
+  const url = new URL(request.url);
 
+  if (url.origin !== self.location.origin) return;
+
+  // تحديث صفحات HTML من الإنترنت أولاً
+  if (
+    request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/')
+  ) {
     event.respondWith(
-      fetch(event.request, { cache: 'no-store' })
+      fetch(request)
         .then(response => {
-          if (response.ok) {
+          if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache =>
-              cache.put('./index.html', copy)
-            );
+
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(request, copy);
+            });
           }
+
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(async () => {
+          return (
+            await caches.match(request) ||
+            await caches.match('./index.html') ||
+            Response.error()
+          );
+        })
     );
 
     return;
   }
 
-  // بقية الملفات: المخزن أولاً ثم الإنترنت
+  // الملفات الثابتة: الكاش أولاً
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(request).then(cached => {
       if (cached) return cached;
 
-      return fetch(event.request).then(response => {
-        if (response.ok && url.origin === self.location.origin) {
+      return fetch(request).then(response => {
+        if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(event.request, copy)
-          );
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(request, copy);
+          });
         }
+
         return response;
       });
     })
