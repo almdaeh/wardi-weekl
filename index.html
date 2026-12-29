@@ -2,179 +2,159 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#673b83">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>وردي الأسبوعي - 2027/1/1</title>
+<title>أذكاري</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#f5eafa;font-family:Tahoma,Arial,sans-serif}
-.wrap{position:relative;width:100%;max-width:900px;margin:0 auto;line-height:0}
+html,body{margin:0;background:#f5eafa;font-family:Tahoma,Arial,sans-serif}
+.wrap{position:relative;width:100%;max-width:900px;margin:auto;line-height:0}
 .poster{display:block;width:100%;height:auto}
-.tick{
- position:absolute;z-index:3;transform:translate(-50%,-50%);
- aspect-ratio:1/1;margin:0;padding:0;
- appearance:none;-webkit-appearance:none;
- border:2px solid #573275;border-radius:24%;
- background:rgba(255,255,255,.08);
- cursor:pointer;display:grid;place-items:center;line-height:1;
-}
-.tick.main{aspect-ratio:1/1}
-.tick.task{aspect-ratio:1/1}
-.tick.page{aspect-ratio:1.08/1}
+.tick{position:absolute;z-index:3;transform:translate(-50%,-50%);aspect-ratio:1;margin:0;padding:0;appearance:none;-webkit-appearance:none;border:2px solid #573275;border-radius:24%;background:rgba(255,255,255,.08);cursor:pointer;display:grid;place-items:center;line-height:1}
 .tick:checked{background:#ead8f8;border-color:#542078}
-.tick:checked::after{content:"✓";font-family:Arial,sans-serif;
- font-size:clamp(12px,2.8vw,25px);font-weight:900;color:#542078;line-height:1}
+.tick:checked:after{content:"✓";font:900 clamp(12px,2.8vw,25px) Arial;color:#542078;line-height:1}
 .tick:focus-visible{outline:3px solid #d69b28;outline-offset:2px}
+.tick.main{width:4.3%}.tick.task{width:2.95%}.tick.page{width:4.35%;aspect-ratio:1.08}
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
-button{border:0;border-radius:10px;padding:10px 16px;background:#673b83;color:white;font-size:14px}
+button{border:0;border-radius:10px;padding:10px 16px;background:var(--accent,#673b83);color:white;font-size:14px;cursor:pointer}
+.app-menu{position:fixed;top:9px;left:9px;z-index:1000}
+.menu-toggle{width:44px;height:44px;border-radius:13px;font-size:23px;padding:4px;box-shadow:0 3px 12px #39204a44}
+.menu-panel{display:none;position:absolute;left:0;top:50px;width:230px;padding:8px;background:#fff;border:1px solid #d8b9e8;border-radius:14px;box-shadow:0 8px 25px #39204a33}
+.menu-panel.open{display:grid;gap:6px}
+.menu-panel button{text-align:right;background:#f0e3f7;color:#45245f;width:100%}
+.adhkar-hit{position:absolute;z-index:5;right:0;width:15%;height:4.3%;border:0;background:transparent;padding:0}
+.modal{display:none;position:fixed;inset:0;z-index:1100;background:#160d20b8;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.modal-card{width:min(100%,440px);max-height:90vh;overflow:auto;background:var(--card,#fffafc);color:var(--ink,#392047);border-radius:22px;padding:20px;box-shadow:0 12px 40px #0005;text-align:center;line-height:1.6}
+.modal-card h2{margin:4px 0 12px;color:var(--accent,#673b83)}
+.close-modal{float:left;background:#eee3f3;color:#45245f}
+.counter-value{font-size:clamp(48px,14vw,76px);font-weight:900;line-height:1.25;margin:14px 0;color:var(--accent,#673b83);font-variant-numeric:tabular-nums}
+.counter-target{font-size:14px;opacity:.8}
+.progress{height:12px;border-radius:20px;background:#eadff0;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;width:0;background:var(--accent,#673b83);transition:width .15s}
+.counter-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.secondary{background:#e9dff0!important;color:#432354!important}
+.settings-line{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0;text-align:right}
+.settings-line input{min-width:0;width:100%;padding:8px;border:1px solid #c9acd9;border-radius:8px}
+body.dark{background:#17121c;color:#f5eafa}
+body.dark .actions{background:#17121c}
+body.dark .modal-card{--card:#282032;--ink:#f7eefa}
+body.dark .menu-panel{background:#282032;border-color:#604675}
+body.dark .menu-panel button{background:#49365a;color:white}
+body[data-accent="blue"]{--accent:#28658c}
+body[data-accent="rose"]{--accent:#a83d70}
+body[data-accent="green"]{--accent:#28734c}
 @media print{
- @page{size:A4 portrait;margin:0!important}
- html,body{
-   display:block!important;
-   width:210mm!important;height:297mm!important;min-height:297mm!important;
-   margin:0!important;padding:0!important;border:0!important;
-   overflow:hidden!important;background:#fff!important;
-   break-after:avoid!important;page-break-after:avoid!important;
- }
- body{position:relative!important}
- .actions{display:none!important}
- .wrap{
-   position:fixed!important;
-   left:6mm!important;top:0!important;right:auto!important;bottom:auto!important;
-   display:block!important;float:none!important;
-   width:198mm!important;height:297mm!important;min-height:297mm!important;
-   max-width:none!important;margin:0!important;padding:0!important;
-   overflow:hidden!important;line-height:0!important;
-   break-inside:avoid!important;page-break-inside:avoid!important;
-   break-before:avoid!important;page-break-before:avoid!important;
-   break-after:avoid!important;page-break-after:avoid!important;
- }
- .poster{
-   position:absolute!important;left:0!important;top:0!important;
-   display:block!important;width:198mm!important;height:297mm!important;
-   max-width:none!important;max-height:none!important;object-fit:fill!important;
-   margin:0!important;padding:0!important;
- }
- .tick{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ @page{size:A4 portrait;margin:0}
+ html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ .actions,.app-menu,.modal,.adhkar-hit{display:none!important}
+ .wrap{position:fixed!important;left:6mm!important;top:0!important;width:198mm!important;height:297mm!important;max-width:none!important;overflow:hidden!important;break-inside:avoid!important}
+ .poster{position:absolute!important;inset:0!important;width:198mm!important;height:297mm!important;object-fit:fill!important}
+ .tick{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<img class="poster" src="poster.png" alt="وردي الأسبوعي">
-<input class="tick main" type="checkbox" aria-label="اليوم 1، الورد 1" style="left:9.3750%;top:29.2969%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 1، الورد 2" style="left:23.5352%;top:29.2969%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 1، الورد 3" style="left:36.8164%;top:29.2969%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 1، الورد 4" style="left:50.1953%;top:29.2969%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 1، الورد 5" style="left:63.7695%;top:29.2969%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 1، الورد 6" style="left:77.1484%;top:29.2969%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 2، الورد 1" style="left:9.3750%;top:33.2031%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 2، الورد 2" style="left:23.5352%;top:33.2031%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 2، الورد 3" style="left:36.8164%;top:33.2031%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 2، الورد 4" style="left:50.1953%;top:33.2031%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 2، الورد 5" style="left:63.7695%;top:33.2031%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 2، الورد 6" style="left:77.1484%;top:33.2031%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 3، الورد 1" style="left:9.3750%;top:37.1094%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 3، الورد 2" style="left:23.5352%;top:37.1094%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 3، الورد 3" style="left:36.8164%;top:37.1094%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 3، الورد 4" style="left:50.1953%;top:37.1094%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 3، الورد 5" style="left:63.7695%;top:37.1094%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 3، الورد 6" style="left:77.1484%;top:37.1094%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 4، الورد 1" style="left:9.3750%;top:41.0156%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 4، الورد 2" style="left:23.5352%;top:41.0156%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 4، الورد 3" style="left:36.8164%;top:41.0156%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 4، الورد 4" style="left:50.1953%;top:41.0156%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 4، الورد 5" style="left:63.7695%;top:41.0156%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 4، الورد 6" style="left:77.1484%;top:41.0156%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 5، الورد 1" style="left:9.3750%;top:44.9219%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 5، الورد 2" style="left:23.5352%;top:44.9219%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 5، الورد 3" style="left:36.8164%;top:44.9219%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 5، الورد 4" style="left:50.1953%;top:44.9219%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 5، الورد 5" style="left:63.7695%;top:44.9219%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 5، الورد 6" style="left:77.1484%;top:44.9219%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 6، الورد 1" style="left:9.3750%;top:48.8281%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 6، الورد 2" style="left:23.5352%;top:48.8281%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 6، الورد 3" style="left:36.8164%;top:48.8281%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 6، الورد 4" style="left:50.1953%;top:48.8281%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 6، الورد 5" style="left:63.7695%;top:48.8281%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 6، الورد 6" style="left:77.1484%;top:48.8281%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 7، الورد 1" style="left:9.3750%;top:52.6693%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 7، الورد 2" style="left:23.5352%;top:52.6693%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 7، الورد 3" style="left:36.8164%;top:52.6693%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 7، الورد 4" style="left:50.1953%;top:52.6693%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 7، الورد 5" style="left:63.7695%;top:52.6693%;width:4.3%;">
-<input class="tick main" type="checkbox" aria-label="اليوم 7، الورد 6" style="left:77.1484%;top:52.6693%;width:4.3%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 1، اليوم 1" style="left:54.8828%;top:65.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 1، اليوم 2" style="left:59.5703%;top:65.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 1، اليوم 3" style="left:64.2578%;top:65.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 1، اليوم 4" style="left:68.8477%;top:65.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 1، اليوم 5" style="left:73.4375%;top:65.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 1، اليوم 6" style="left:78.0273%;top:65.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 1، اليوم 7" style="left:82.6172%;top:65.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 2، اليوم 1" style="left:54.8828%;top:70.10%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 2، اليوم 2" style="left:59.5703%;top:70.10%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 2، اليوم 3" style="left:64.2578%;top:70.10%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 2، اليوم 4" style="left:68.8477%;top:70.10%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 2، اليوم 5" style="left:73.4375%;top:70.10%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 2، اليوم 6" style="left:78.0273%;top:70.10%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 2، اليوم 7" style="left:82.6172%;top:70.10%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 3، اليوم 1" style="left:54.8828%;top:74.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 3، اليوم 2" style="left:59.5703%;top:74.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 3، اليوم 3" style="left:64.2578%;top:74.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 3، اليوم 4" style="left:68.8477%;top:74.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 3، اليوم 5" style="left:73.4375%;top:74.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 3، اليوم 6" style="left:78.0273%;top:74.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 3، اليوم 7" style="left:82.6172%;top:74.50%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 4، اليوم 1" style="left:54.8828%;top:79.00%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 4، اليوم 2" style="left:59.5703%;top:79.00%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 4، اليوم 3" style="left:64.2578%;top:79.00%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 4، اليوم 4" style="left:68.8477%;top:79.00%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 4، اليوم 5" style="left:73.4375%;top:79.00%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 4، اليوم 6" style="left:78.0273%;top:79.00%;width:2.95%;">
-<input class="tick task" type="checkbox" aria-label="العمل اليومي 4، اليوم 7" style="left:82.6172%;top:79.00%;width:2.95%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 1" style="left:7.7148%;top:78.90%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 2" style="left:13.8672%;top:78.90%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 3" style="left:20.0195%;top:78.90%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 4" style="left:26.1719%;top:78.90%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 5" style="left:32.4219%;top:78.90%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 6" style="left:38.5742%;top:78.90%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 7" style="left:44.7266%;top:78.90%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 8" style="left:7.7148%;top:82.55%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 9" style="left:13.8672%;top:82.55%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 10" style="left:20.0195%;top:82.55%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 11" style="left:26.1719%;top:82.55%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 12" style="left:32.4219%;top:82.55%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 13" style="left:38.5742%;top:82.55%;width:4.35%;">
-<input class="tick page" type="checkbox" aria-label="صفحة القرآن 14" style="left:44.7266%;top:82.55%;width:4.35%;">
+<div class="app-menu">
+ <button class="menu-toggle" aria-label="القائمة" onclick="toggleMenu()">☰</button>
+ <div class="menu-panel" id="menuPanel">
+  <button onclick="chooseColors()">🎨 تغيير ألوان الواجهة</button>
+  <button onclick="toggleDark()">🌙 الوضع الليلي</button>
+  <button onclick="openSettings()">✏️ تعديل الأذكار والأعداد</button>
+  <button onclick="shareApp()">📤 شارك أذكاري مع غيرك للأجر والثواب</button>
+ </div>
+</div>
+<div class="wrap" id="posterWrap">
+ <img class="poster" src="poster.png" alt="لوحة الورد الأسبوعي">
 </div>
 <div class="actions">
-<button type="button" onclick="window.print()">طباعة</button>
-<button type="button" onclick="resetTicks()">مسح جميع العلامات</button>
+ <button type="button" onclick="window.print()">🖨️ طباعة</button>
+ <button type="button" onclick="resetTicks()">مسح جميع العلامات</button>
+</div>
+
+<div class="modal" id="counterModal">
+ <div class="modal-card">
+  <button class="close-modal" onclick="closeModal('counterModal')">إغلاق ✕</button>
+  <h2 id="counterTitle">الاستغفار</h2>
+  <div class="counter-value" id="counterValue">0</div>
+  <div class="counter-target" id="counterTarget"></div>
+  <div class="progress"><span id="counterProgress"></span></div>
+  <div id="counterStatus">واصل الذكر، جعل الله ذلك في ميزان حسناتك</div>
+  <div class="counter-actions">
+   <button onclick="addCount(1)">+١</button><button onclick="addCount(10)">+١٠</button>
+   <button onclick="addCount(100)">+١٠٠</button>
+   <button class="secondary" onclick="resetCount()">تصفير عداد اليوم</button>
+  </div>
+ </div>
+</div>
+<div class="modal" id="settingsModal">
+ <div class="modal-card">
+  <button class="close-modal" onclick="closeModal('settingsModal')">إغلاق ✕</button>
+  <h2>تعديل الأذكار والأعداد</h2>
+  <div id="settingsFields"></div>
+  <button onclick="saveSettings()">حفظ التعديلات</button>
+ </div>
 </div>
 <script>
-const KEY='wardi-weekly-2027-01-01-final-v2';
+const CHECK_KEY='wardi-weekly-2027-01-01-final-v2';
+const COUNT_KEY='azkari-counts-v2';
+const SETTINGS_KEY='azkari-settings-v2';
+const namesDefault=['الاستغفار','الصلاة الإبراهيمية','الصلاة على النبي','الحمد لله'];
+const targetsDefault=[5000,500,1000,1000];
+const positions=[
+ [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
+ [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
+ [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
+ [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
+ [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
+ [9.375,23.5352,36.8164,50.1953,63.7695,77.1484],
+ [9.375,23.5352,36.8164,50.1953,63.7695,77.1484]
+];
+const mainY=[29.2969,33.2031,37.1094,41.0156,44.9219,48.8281,52.6693];
+const taskX=[54.8828,59.5703,64.2578,68.8477,73.4375,78.0273,82.6172];
+const taskY=[65.5,70.1,74.5,79.0];
+const pageX=[7.7148,13.8672,20.0195,26.1719,32.4219,38.5742,44.7266];
+const pageY=[78.9,82.55];
+const wrap=document.getElementById('posterWrap');
+function addTick(cls,label,x,y){const e=document.createElement('input');e.type='checkbox';e.className='tick '+cls;e.setAttribute('aria-label',label);e.style.left=x+'%';e.style.top=y+'%';wrap.appendChild(e)}
+mainY.forEach((y,r)=>positions[r].forEach((x,c)=>addTick('main',`اليوم ${r+1} الورد ${c+1}`,x,y)));
+taskY.forEach((y,r)=>taskX.forEach((x,c)=>addTick('task',`العمل اليومي ${r+1} اليوم ${c+1}`,x,y)));
+let p=1;pageY.forEach(y=>pageX.forEach(x=>addTick('page',`صفحة القرآن ${p++}`,x,y)));
 const checks=[...document.querySelectorAll('.tick')];
-try {
- const saved=JSON.parse(localStorage.getItem(KEY)||'[]');
- checks.forEach((el,i)=>el.checked=!!saved[i]);
-} catch(e) {}
-function save(){
- try{localStorage.setItem(KEY,JSON.stringify(checks.map(el=>el.checked)));}catch(e){}
-}
-checks.forEach(el=>el.addEventListener('change',save));
-function resetTicks(){
- if(!confirm('هل تريد مسح جميع علامات الصح؟')) return;
- checks.forEach(el=>el.checked=false);save();
-}
+let settings=load(SETTINGS_KEY,{names:namesDefault.slice(),targets:targetsDefault.slice()});
+let counts=load(COUNT_KEY,{});
+let active=0;
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function saveChecks(){localStorage.setItem(CHECK_KEY,JSON.stringify(checks.map(x=>x.checked)))}
+try{const saved=JSON.parse(localStorage.getItem(CHECK_KEY)||'[]');checks.forEach((e,i)=>e.checked=!!saved[i])}catch(e){}
+checks.forEach(e=>e.addEventListener('change',()=>{
+ if(!e.checked&&!confirm('هل تريد إزالة علامة الصح من هذا المربع؟')){e.checked=true;return}
+ saveChecks();
+}));
+function toggleMenu(){document.getElementById('menuPanel').classList.toggle('open')}
+function closeMenu(){document.getElementById('menuPanel').classList.remove('open')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('azkari-dark',document.body.classList.contains('dark'));closeMenu()}
+if(localStorage.getItem('azkari-dark')==='true')document.body.classList.add('dark');
+function chooseColors(){const c=prompt('اختر اللون: purple أو blue أو rose أو green','purple');if(['purple','blue','rose','green'].includes(c)){if(c==='purple')delete document.body.dataset.accent;else document.body.dataset.accent=c;localStorage.setItem('azkari-accent',c)}closeMenu()}
+if(localStorage.getItem('azkari-accent')&&localStorage.getItem('azkari-accent')!=='purple')document.body.dataset.accent=localStorage.getItem('azkari-accent');
+function shareApp(){const t='أذكاري 🌿 شارك التطبيق مع من تحب، فالدال على الخير كفاعله. '+location.href;if(navigator.share)navigator.share({title:'أذكاري',text:t,url:location.href}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('تم نسخ رابط التطبيق'));else prompt('انسخ رابط التطبيق',location.href);closeMenu()}
+function dayKey(i){return new Date().toISOString().slice(0,10)+'-'+i}
+function count(i){return Number(counts[dayKey(i)]||0)}
+function openCounter(i){active=i;renderCounter();document.getElementById('counterModal').classList.add('show');closeMenu()}
+function renderCounter(){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),v=count(active);document.getElementById('counterTitle').textContent=settings.names[active];document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('counterTarget').textContent='العدد المطلوب: '+target.toLocaleString('ar-IQ');document.getElementById('counterProgress').style.width=Math.min(100,v/target*100)+'%';document.getElementById('counterStatus').textContent=v>=target?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓':'واصل الذكر، جعل الله ذلك في ميزان حسناتك'}
+function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]);counts[dayKey(active)]=Math.min(target,count(active)+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(count(active)>=target){const day=(new Date().getDay()+6)%7;const index=42+active*7+day;if(checks[index]){checks[index].checked=true;saveChecks()}alert('تقبل الله منك، اكتمل الذكر ووُضعت علامة الصح')}renderCounter()}
+function resetCount(){if(!confirm('هل تريد تصفير عداد هذا الذكر لهذا اليوم؟'))return;delete counts[dayKey(active)];localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter()}
+function openSettings(){closeMenu();const host=document.getElementById('settingsFields');host.innerHTML='';settings.names.forEach((n,i)=>{const box=document.createElement('div');box.className='settings-line';box.innerHTML=`<label>${namesDefault[i]}</label><input id="name${i}" aria-label="اسم الذكر" value="${String(n).replaceAll('"','&quot;')}"><label>العدد المطلوب</label><input id="target${i}" type="number" min="1" value="${Number(settings.targets[i])||targetsDefault[i]}">`;host.appendChild(box)});document.getElementById('settingsModal').classList.add('show')}
+function saveSettings(){settings.names=settings.names.map((_,i)=>document.getElementById('name'+i).value.trim()||namesDefault[i]);settings.targets=settings.targets.map((_,i)=>Math.max(1,Number(document.getElementById('target'+i).value)||targetsDefault[i]));localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));closeModal('settingsModal');renderCounter()}
+function resetTicks(){if(!confirm('هل تريد مسح جميع علامات الصح؟'))return;checks.forEach(e=>e.checked=false);saveChecks()}
+function addHitAreas(){const ys=[65.5,70.1,74.5,79.0];ys.forEach((y,i)=>{const b=document.createElement('button');b.className='adhkar-hit';b.style.top=(y-2.1)+'%';b.setAttribute('aria-label','فتح عداد '+namesDefault[i]);b.onclick=()=>openCounter(i);wrap.appendChild(b)})}
+addHitAreas();
 </script>
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
