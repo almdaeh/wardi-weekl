@@ -1,42 +1,40 @@
+
 name: Build Azkari APK
 
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '.github/workflows/build-apk.yml'
-
-permissions:
-  contents: read
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Get source code
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Setup Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - name: Create Android project
-        shell: bash
         run: |
           mkdir -p app/src/main/java/com/almdaeh/azkari
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/drawable
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -84,48 +82,21 @@ jobs:
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.INTERNET"/>
               <application
                   android:label="أذكاري"
-                  android:theme="@style/AppTheme"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:usesCleartextTraffic="false">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
                       <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
                   </activity>
               </application>
           </manifest>
-          EOF
-
-          cat > app/src/main/res/values/styles.xml <<'EOF'
-          <resources>
-              <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-                  <item name="android:fontFamily">sans</item>
-                  <item name="android:colorAccent">#C9A34A</item>
-                  <item name="android:navigationBarColor">#073D2C</item>
-                  <item name="android:statusBarColor">#073D2C</item>
-                  <item name="android:windowLightStatusBar">false</item>
-              </style>
-          </resources>
-          EOF
-
-          cat > app/src/main/res/drawable/app_icon.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path android:fillColor="#073D2C"
-                  android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#D6B45C"
-                  android:pathData="M54,12 L63,38 L90,38 L68,54 L77,81 L54,65 L31,81 L40,54 L18,38 L45,38 Z"/>
-              <path android:fillColor="#FFF4D6"
-                  android:pathData="M54,29 L59,45 L76,45 L62,55 L67,71 L54,61 L41,71 L46,55 L32,45 L49,45 Z"/>
-          </vector>
           EOF
 
           cat > app/src/main/java/com/almdaeh/azkari/MainActivity.java <<'EOF'
@@ -135,45 +106,28 @@ jobs:
           import android.os.Bundle;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
 
           public class MainActivity extends Activity {
-              private WebView webView;
+              WebView web;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-
-                  webView = new WebView(this);
-                  setContentView(webView);
-
-                  WebSettings settings = webView.getSettings();
+                  web = new WebView(this);
+                  WebSettings settings = web.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
-                  settings.setLoadsImagesAutomatically(true);
-                  settings.setSupportZoom(false);
-
-                  webView.setWebViewClient(new WebViewClient());
-                  webView.setWebChromeClient(new WebChromeClient());
-
-                  if (savedInstanceState != null) {
-                      webView.restoreState(savedInstanceState);
-                  } else {
-                      webView.loadUrl("https://almdaeh.github.io/wardi-weekl/");
-                  }
-              }
-
-              @Override
-              protected void onSaveInstanceState(Bundle outState) {
-                  super.onSaveInstanceState(outState);
-                  webView.saveState(outState);
+                  settings.setDatabaseEnabled(true);
+                  web.setWebViewClient(new WebViewClient());
+                  setContentView(web);
+                  web.loadUrl("https://almdaeh.github.io/wardi-weekl/");
               }
 
               @Override
               public void onBackPressed() {
-                  if (webView.canGoBack()) {
-                      webView.goBack();
+                  if (web.canGoBack()) {
+                      web.goBack();
                   } else {
                       super.onBackPressed();
                   }
@@ -184,9 +138,8 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Save APK
         uses: actions/upload-artifact@v4
         with:
           name: Azkari-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
