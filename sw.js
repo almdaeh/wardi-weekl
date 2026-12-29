@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wardi-weekly-offline-v2';
+const CACHE_NAME = 'wardi-weekly-offline-v5';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest',
                    './poster.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', event => {
