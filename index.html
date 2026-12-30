@@ -2,73 +2,741 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#673b83">
-<meta name="app-version" content="9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>أذكاري</title>
+
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f5eafa;font-family:Tahoma,Arial,sans-serif;color:#392047}body{--accent:#673b83;--ticker-bg:#673b83;--ticker-fg:#fff;--ticker-star:#ffd76a}
-button{border:0;border-radius:11px;padding:10px 15px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}button:focus-visible,.tick:focus-visible{outline:3px solid #d69b28;outline-offset:3px}
-.topbar{position:relative;z-index:20;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:5px 9px;padding:8px 10px 0;min-height:0}.app-menu{position:relative;flex:0 0 auto}.menu-toggle{width:44px;height:44px;padding:3px;font-size:23px}.menu-panel{display:none;position:absolute;right:0;top:49px;width:245px;max-width:calc(100vw - 20px);padding:8px;background:#fff;border:1px solid #d8b9e8;border-radius:14px;box-shadow:0 8px 25px #39204a33;z-index:100;gap:6px}.menu-panel.open{display:grid}.menu-panel button{text-align:right;background:#f0e3f7;color:#45245f;width:100%;font-size:14px}
-.ticker{grid-column:1/-1;height:42px;width:100%;min-width:0;overflow:hidden;display:flex;align-items:center;background:var(--ticker-bg);color:var(--ticker-fg);border-radius:12px;box-shadow:0 2px 8px #39204a22}.ticker-track{display:flex;align-items:center;width:max-content;white-space:nowrap;will-change:transform;animation:tickerMove var(--ticker-speed,30s) linear infinite;direction:ltr}.ticker-group{display:flex;align-items:center;flex:none;direction:rtl;white-space:nowrap}.ticker-word{font-weight:700;font-size:15px;padding:0 8px}.ticker-star{color:var(--ticker-star);font-size:18px;padding:0 8px}@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.wrap{position:relative;width:100%;max-width:900px;margin:10px auto 0;line-height:0}.poster{display:block;width:100%;height:auto}.tick{position:absolute;z-index:3;transform:translate(-50%,-50%);aspect-ratio:1;margin:0;padding:0;appearance:none;-webkit-appearance:none;border:2px solid #573275;border-radius:24%;background:rgba(255,255,255,.08);cursor:pointer;display:grid;place-items:center;line-height:1}.tick.main{width:5.2%;min-width:22px}.tick.task{width:4.6%;min-width:21px}.tick.page{width:5.1%;min-width:22px;aspect-ratio:1.08}.tick:checked{background:#ead8f8;border-color:#542078}.tick:checked:after{content:'✓';font:900 clamp(13px,3vw,26px) Arial;color:#542078;line-height:1}.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
-.modal{display:none;position:fixed;inset:0;z-index:1100;background:#160d20b8;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.modal-card{width:min(100%,440px);max-height:90vh;overflow:auto;background:var(--card,#fffafc);color:var(--ink,#392047);border-radius:22px;padding:20px;box-shadow:0 12px 40px #0005;text-align:center;line-height:1.6}.modal-card h2{margin:4px 0 12px;color:var(--accent)}.close-modal{float:left;background:#eee3f3;color:#45245f}.counter-value{font-size:clamp(52px,15vw,82px);font-weight:900;line-height:1.2;margin:14px 0;color:var(--accent);font-variant-numeric:tabular-nums}.counter-tap{width:var(--counter-size,170px);height:var(--counter-size,170px);max-width:70vw;max-height:70vw;border-radius:50%;border:8px solid #d9c2e6;background:linear-gradient(145deg,#fff,#eadcf2);color:var(--accent);font-size:22px;font-weight:800;box-shadow:0 7px 0 #b89acb,0 12px 25px #39204a22;touch-action:manipulation}.counter-tap:active{transform:translateY(4px);box-shadow:0 3px 0 #b89acb}.counter-target{font-size:14px;opacity:.8}.progress{height:12px;border-radius:20px;background:#eadff0;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}.counter-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.counter-size-actions{display:flex;gap:8px;justify-content:center;margin-top:10px}.counter-size-actions button{min-width:46px;padding:7px 12px}.secondary{background:#e9dff0!important;color:#432354!important}.settings-line{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0;text-align:right}.settings-line input{min-width:0;width:100%;padding:8px;border:1px solid #c9acd9;border-radius:8px}.color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.swatch{height:44px;border:3px solid #fff;box-shadow:0 0 0 1px #aaa;border-radius:10px}.swatch[aria-pressed=true]{outline:3px solid #d69b28}.share-note{font-size:14px}
-body.dark{background:#17121c;color:#f5eafa}body.dark .actions{background:#17121c}body.dark .modal-card{--card:#282032;--ink:#f7eefa}body.dark .menu-panel{background:#282032;border-color:#604675}body.dark .menu-panel button{background:#49365a;color:white}body[data-accent="blue"]{--accent:#28658c}body[data-accent="rose"]{--accent:#a83d70}body[data-accent="green"]{--accent:#28734c}
-@media(prefers-reduced-motion:reduce){.ticker-track{animation-duration:90s}}
-@media print{@page{size:A4 portrait;margin:0}html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}.actions,.topbar,.modal{display:none!important}.wrap{position:fixed!important;left:6mm!important;top:0!important;width:198mm!important;height:297mm!important;max-width:none!important;overflow:hidden!important;break-inside:avoid!important}.poster{position:absolute!important;inset:0!important;width:198mm!important;height:297mm!important;object-fit:fill!important}.tick{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.tick:checked:after{content:'✓'!important;color:#542078!important}.tick{visibility:visible!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f5eafa;font-family:Tahoma,Arial,sans-serif}
+body{color:#392047;--accent:#673b83;--page-bg:#f5eafa;--card:#fffafc;--ink:#392047}
+body[data-accent="blue"]{--accent:#28658c;--page-bg:#eaf3fa}
+body[data-accent="rose"]{--accent:#a83d70;--page-bg:#fbeaf2}
+body[data-accent="green"]{--accent:#28734c;--page-bg:#eaf5ed}
+body{background:var(--page-bg)}
+button{border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:white;font-size:14px;cursor:pointer}
+button:active{transform:scale(.98)}
+
+.topbar{
+ display:flex;align-items:center;gap:8px;
+ width:100%;max-width:900px;margin:14px auto 0;
+ padding:0 9px;direction:rtl;position:relative;z-index:10
+}
+.app-menu{position:relative;flex:0 0 44px;z-index:20}
+.menu-toggle{width:44px;height:44px;border-radius:13px;font-size:23px;padding:4px}
+.menu-panel{
+ display:none;position:absolute;right:0;top:49px;
+ width:min(260px,85vw);padding:8px;background:#fff;
+ border:1px solid #d8b9e8;border-radius:14px;
+ box-shadow:0 8px 25px #39204a33
+}
+.menu-panel.open{display:grid;gap:6px}
+.menu-panel button{text-align:right;background:#f0e3f7;color:#45245f;width:100%}
+
+.ticker{
+ flex:1;min-width:0;overflow:hidden;white-space:nowrap;
+ background:var(--ticker-bg,#eadcf3);
+ color:var(--ticker-text,#542078);
+ border:1px solid #d5b8e5;border-radius:12px;
+ padding:10px 0;line-height:1.5;font-weight:700;
+ direction:rtl
+}
+.ticker-track{
+ display:flex;align-items:center;gap:18px;
+ width:max-content;min-width:max-content;
+ will-change:transform;
+ animation:tickerMove var(--ticker-speed,35s) linear infinite
+}
+.ticker-track span{display:inline-block;flex:none}
+.ticker-track .stars{color:var(--ticker-stars,#c18a20);letter-spacing:3px}
+@keyframes tickerMove{
+ from{transform:translateX(0)}
+ to{transform:translateX(-50%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .ticker-track{animation-duration:180s}
+}
+
+.wrap{position:relative;width:100%;max-width:900px;margin:8px auto 0;line-height:0}
+.poster{display:block;width:100%;height:auto}
+
+.tick{
+ position:absolute;z-index:3;transform:translate(-50%,-50%);
+ aspect-ratio:1;margin:0;padding:0;
+ appearance:none;-webkit-appearance:none;
+ border:2px solid #573275;border-radius:24%;
+ background:rgba(255,255,255,.08);
+ cursor:pointer;display:grid;place-items:center;line-height:1;
+}
+.tick:checked{background:#ead8f8;border-color:#542078}
+.tick:checked:after{
+ content:"✓";font:900 clamp(13px,2.8vw,25px) Arial;
+ color:#542078;line-height:1
+}
+.tick:focus-visible{outline:3px solid #d69b28;outline-offset:2px}
+
+.tick.main{width:clamp(20px,4.3%,36px)}
+.tick.task{width:clamp(17px,4.05%,30px)}
+.tick.page{width:clamp(19px,4.35%,34px);aspect-ratio:1.08}
+
+.adhkar-hit{
+ position:absolute;z-index:5;right:0;width:15%;height:4.3%;
+ border:0;background:transparent;padding:0
+}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+
+.modal{
+ display:none;position:fixed;inset:0;z-index:1100;
+ background:#160d20b8;align-items:center;justify-content:center;padding:14px
+}
+.modal.show{display:flex}
+.modal-card{
+ width:min(100%,440px);max-height:90vh;overflow:auto;
+ background:var(--card);color:var(--ink);
+ border-radius:22px;padding:20px;
+ box-shadow:0 12px 40px #0005;text-align:center;line-height:1.6
+}
+.modal-card h2{margin:4px 0 12px;color:var(--accent)}
+.close-modal{float:left;background:#eee3f3;color:#45245f}
+
+.counter-value{
+ font-size:clamp(42px,12vw,65px);font-weight:900;
+ line-height:1.2;margin:10px 0;color:var(--accent);
+ font-variant-numeric:tabular-nums
+}
+.bead-button{
+ width:min(43vw,155px);height:min(43vw,155px);
+ min-width:115px;min-height:115px;
+ border-radius:50%;border:8px solid #d9c2e8;
+ background:radial-gradient(circle at 35% 28%,#fff 0,#e8d6f2 28%,#8c5ba7 72%,#56306d 100%);
+ color:#fff;font-size:clamp(36px,10vw,52px);
+ font-weight:900;text-shadow:0 2px 5px #39204788;
+ box-shadow:inset 0 5px 15px #fff9,inset 0 -9px 18px #32134288,0 8px 18px #32134244;
+ display:grid;place-items:center;margin:12px auto;touch-action:manipulation
+}
+.bead-button:active{transform:scale(.96)}
+.bead-hint{font-size:13px;opacity:.75}
+.counter-target{font-size:14px;opacity:.8}
+.progress{height:12px;border-radius:20px;background:#eadff0;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.counter-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.secondary{background:#e9dff0!important;color:#432354!important}
+
+.settings-line{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:7px;margin:12px 0;text-align:right
+}
+.settings-line input{
+ min-width:0;width:100%;padding:8px;
+ border:1px solid #c9acd9;border-radius:8px
+}
+.ticker-settings{display:grid;gap:10px;text-align:right;margin:12px 0}
+.ticker-settings label{display:grid;gap:5px}
+.ticker-settings input,.ticker-settings textarea{
+ width:100%;padding:8px;border:1px solid #c9acd9;border-radius:8px
+}
+.ticker-settings input[type=color]{height:42px;padding:3px}
+.color-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.color-options button{min-height:44px}
+
+body.dark{
+ --page-bg:#17121c;--card:#282032;--ink:#f7eefa;
+ background:var(--page-bg);color:var(--ink)
+}
+body.dark .actions{background:#17121c}
+body.dark .menu-panel{background:#282032;border-color:#604675}
+body.dark .menu-panel button{background:#49365a;color:white}
+body.dark .ticker{border-color:#604675}
+body.dark .close-modal{background:#49365a;color:white}
+
+@media print{
+ @page{size:A4 portrait;margin:0}
+ html,body{
+  width:210mm!important;height:297mm!important;
+  margin:0!important;padding:0!important;
+  overflow:hidden!important;background:#fff!important
+ }
+ .actions,.topbar,.modal,.adhkar-hit{display:none!important}
+ .wrap{
+  position:absolute!important;left:6mm!important;top:0!important;
+  width:198mm!important;height:297mm!important;
+  max-width:none!important;overflow:hidden!important;
+  margin:0!important
+ }
+ .poster{
+  position:absolute!important;left:0!important;top:0!important;
+  width:198mm!important;height:297mm!important;
+  object-fit:fill!important
+ }
+ .tick{
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important
+ }
+}
 </style>
 </head>
+
 <body>
-<header class="topbar">
- <div class="app-menu"><button class="menu-toggle" aria-label="فتح القائمة" onclick="toggleMenu()">☰</button>
+
+<div class="topbar">
+ <div class="app-menu">
+  <button class="menu-toggle" aria-label="القائمة" onclick="toggleMenu()">☰</button>
   <div class="menu-panel" id="menuPanel">
-   <button onclick="chooseColors()">🎨 تغيير ألوان الواجهة</button>
-   <button onclick="toggleDark()">☀️ / 🌙 الوضع الليلي والنهاري</button>
+   <button onclick="openColorSettings()">🎨 تغيير ألوان الواجهة</button>
+   <button id="darkToggle" onclick="toggleDark()">🌙 الوضع الليلي</button>
    <button onclick="openSettings()">✏️ تعديل الأذكار والأعداد</button>
-   <button onclick="openTickerSettings()">⚙️ خصائص الشريط المتحرك</button>
+   <button onclick="openTickerSettings()">📜 خصائص الشريط المتحرك</button>
    <button onclick="shareApp()">📤 شارك أذكاري مع غيرك للأجر والثواب</button>
   </div>
  </div>
- <div class="ticker" aria-label="شريط الأذكار"><div class="ticker-track" id="tickerTrack"></div></div>
-</header>
-<div class="wrap" id="posterWrap"><img class="poster" src="poster.png" alt="لوحة الورد الأسبوعي"></div>
-<div class="actions"><button type="button" onclick="printPoster()">🖨️ طباعة</button><button type="button" onclick="resetTicks()">مسح جميع العلامات</button></div>
+ <div class="ticker" id="ticker">
+  <div class="ticker-track" id="tickerTrack"></div>
+ </div>
+</div>
 
-<div class="modal" id="counterModal"><div class="modal-card"><button class="close-modal" onclick="closeModal('counterModal')">إغلاق ✕</button><h2 id="counterTitle">الاستغفار</h2><div class="counter-value" id="counterValue">0</div><button class="counter-tap" onclick="addCount(1)">اضغط للذكر<br>+١</button><div class="counter-target" id="counterTarget"></div><div class="progress"><span id="counterProgress"></span></div><div id="counterStatus">واصل الذكر، جعل الله ذلك في ميزان حسناتك</div><div class="counter-size-actions"><button class="secondary" type="button" onclick="resizeCounter(-20)" aria-label="تصغير العداد">− تصغير</button><button class="secondary" type="button" onclick="resizeCounter(20)" aria-label="تكبير العداد">＋ تكبير</button></div><div class="counter-actions"><button class="secondary" type="button" onclick="resetCount()">تصفير العداد</button></div></div></div>
-<div class="modal" id="settingsModal"><div class="modal-card"><button class="close-modal" onclick="closeModal('settingsModal')">إغلاق ✕</button><h2>تعديل الأذكار والأعداد</h2><div id="settingsFields"></div><button onclick="saveSettings()">حفظ التعديلات</button></div></div>
-<div class="modal" id="tickerModal"><div class="modal-card"><button class="close-modal" onclick="closeModal('tickerModal')">إغلاق ✕</button><h2>خصائص الشريط المتحرك</h2><label>الأذكار (افصل بين كل ذكر بسطر)</label><textarea id="tickerWords" rows="5" style="width:100%;margin:8px 0;padding:9px;border:1px solid #c9acd9;border-radius:9px"></textarea><div class="settings-line"><label>العلامة الفاصلة</label><input id="tickerSeparator" value="✦ ✦ ✦"></div><div class="settings-line"><label>سرعة الحركة (ثانية)</label><input id="tickerSpeed" type="number" min="8" max="180" value="30"></div><div class="settings-line"><label>لون الكلمات</label><input id="tickerTextColor" type="color" value="#ffffff"></div><div class="settings-line"><label>لون العلامات</label><input id="tickerStarColor" type="color" value="#ffd76a"></div><div class="settings-line"><label>لون الشريط</label><input id="tickerBgColor" type="color" value="#673b83"></div><button onclick="saveTickerSettings()">حفظ خصائص الشريط</button></div></div>
-<div class="modal" id="colorsModal"><div class="modal-card"><button class="close-modal" onclick="closeModal('colorsModal')">إغلاق ✕</button><h2>ألوان الواجهة</h2><div class="color-grid"><button class="swatch" style="background:#673b83" aria-label="بنفسجي" onclick="setAccent('purple')"></button><button class="swatch" style="background:#28658c" aria-label="أزرق" onclick="setAccent('blue')"></button><button class="swatch" style="background:#a83d70" aria-label="وردي" onclick="setAccent('rose')"></button><button class="swatch" style="background:#28734c" aria-label="أخضر" onclick="setAccent('green')"></button></div></div></div>
+<div class="wrap" id="posterWrap">
+ <img class="poster" src="poster.png" alt="لوحة الورد الأسبوعي">
+</div>
+
+<div class="actions">
+ <button type="button" onclick="printPage()">🖨️ طباعة</button>
+ <button type="button" onclick="resetTicks()">مسح جميع العلامات</button>
+</div>
+
+<div class="modal" id="counterModal">
+ <div class="modal-card">
+  <button class="close-modal" onclick="closeModal('counterModal')">إغلاق ✕</button>
+  <h2 id="counterTitle">الاستغفار</h2>
+  <div class="counter-value" id="counterValue">0</div>
+  <button type="button" class="bead-button" aria-label="اضغط للتسبيح" onclick="addCount(1)">
+   <span id="beadValue">0</span>
+  </button>
+  <div class="bead-hint">اضغط على المسبحة لإضافة تسبيحة واحدة</div>
+  <div class="counter-target" id="counterTarget"></div>
+  <div class="progress"><span id="counterProgress"></span></div>
+  <div id="counterStatus">واصل الذكر، جعل الله ذلك في ميزان حسناتك</div>
+  <div class="counter-actions">
+   <button class="secondary" onclick="resetCount()">تصفير العداد</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="settingsModal">
+ <div class="modal-card">
+  <button class="close-modal" onclick="closeModal('settingsModal')">إغلاق ✕</button>
+  <h2>تعديل الأذكار والأعداد</h2>
+  <div id="settingsFields"></div>
+  <button onclick="saveSettings()">حفظ التعديلات</button>
+ </div>
+</div>
+
+<div class="modal" id="colorModal">
+ <div class="modal-card">
+  <button class="close-modal" onclick="closeModal('colorModal')">إغلاق ✕</button>
+  <h2>ألوان الواجهة</h2>
+  <div class="color-options">
+   <button style="background:#673b83" onclick="setAccent('purple')">بنفسجي</button>
+   <button style="background:#28658c" onclick="setAccent('blue')">أزرق</button>
+   <button style="background:#a83d70" onclick="setAccent('rose')">وردي</button>
+   <button style="background:#28734c" onclick="setAccent('green')">أخضر</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="tickerModal">
+ <div class="modal-card">
+  <button class="close-modal" onclick="closeModal('tickerModal')">إغلاق ✕</button>
+  <h2>خصائص الشريط المتحرك</h2>
+  <div class="ticker-settings">
+   <label>الأذكار (كل ذكر في سطر)
+    <textarea id="tickerWords" rows="5"></textarea>
+   </label>
+   <label>عدد النجوم بين الأذكار
+    <input id="tickerStars" type="number" min="1" max="10">
+   </label>
+   <label>سرعة الشريط (بالثواني)
+    <input id="tickerSpeed" type="number" min="5" max="180">
+   </label>
+   <label>لون الكلمات
+    <input id="tickerTextColor" type="color">
+   </label>
+   <label>لون النجوم
+    <input id="tickerStarColor" type="color">
+   </label>
+   <label>لون خلفية الشريط
+    <input id="tickerBgColor" type="color">
+   </label>
+  </div>
+  <button onclick="saveTickerSettings()">حفظ خصائص الشريط</button>
+ </div>
+</div>
+
 <script>
-const CHECK_KEY='wardi-weekly-2027-01-01-final-v2',COUNT_KEY='azkari-counts-v2',SETTINGS_KEY='azkari-settings-v2',TICKER_KEY='azkari-ticker-v3';
-let counterSize=170;const layerStack=[];
-const namesDefault=['الاستغفار','الصلاة الإبراهيمية','الصلاة على النبي','الحمد لله'],targetsDefault=[5000,500,1000,1000];
-const positions=Array.from({length:7},()=>[9.375,23.5352,36.8164,50.1953,63.7695,77.1484]),mainY=[29.2969,33.2031,37.1094,41.0156,44.9219,48.8281,52.6693],taskX=[54.8828,59.5703,64.2578,68.8477,73.4375,78.0273,82.6172],taskY=[65.5,70.1,74.5,79],pageX=[7.7148,13.8672,20.0195,26.1719,32.4219,38.5742,44.7266],pageY=[78.9,82.55];
-const wrap=document.getElementById('posterWrap');function addTick(cls,label,x,y){const e=document.createElement('input');e.type='checkbox';e.className='tick '+cls;e.setAttribute('aria-label',label);e.style.left=x+'%';e.style.top=y+'%';wrap.appendChild(e)}
-mainY.forEach((y,r)=>positions[r].forEach((x,c)=>addTick('main',`اليوم ${r+1} الورد ${c+1}`,x,y)));taskY.forEach((y,r)=>taskX.forEach((x,c)=>addTick('task',`العمل اليومي ${r+1} اليوم ${c+1}`,x,y)));let p=1;pageY.forEach(y=>pageX.forEach(x=>addTick('page',`صفحة القرآن ${p++}`,x,y)));
-const checks=[...document.querySelectorAll('.tick')];function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}}let settings=load(SETTINGS_KEY,{names:namesDefault.slice(),targets:targetsDefault.slice()}),counts=load(COUNT_KEY,{}),active=0;
-try{const saved=JSON.parse(localStorage.getItem(CHECK_KEY)||'[]');checks.forEach((e,i)=>e.checked=!!saved[i])}catch(_){}function saveChecks(){localStorage.setItem(CHECK_KEY,JSON.stringify(checks.map(e=>e.checked)))}
-checks.forEach(e=>e.addEventListener('change',()=>{if(!e.checked&&!confirm('هل تريد حذف علامة الصح من هذا المربع؟')){e.checked=true;return}saveChecks()}));
-function pushLayer(type,id){history.pushState({azkariLayer:type,id},'','#'+type+'-'+(id||'menu'));layerStack.push({type,id})}function showModal(id){document.getElementById(id).classList.add('show');pushLayer('modal',id)}function toggleMenu(){const panel=document.getElementById('menuPanel');if(panel.classList.contains('open')){closeMenu();return}panel.classList.add('open');pushLayer('menu','menuPanel')}function closeMenu(){document.getElementById('menuPanel').classList.remove('open')}function closeModal(id){document.getElementById(id).classList.remove('show');const i=layerStack.findIndex(x=>x.type==='modal'&&x.id===id);if(i>=0)layerStack.splice(i,1)}function toggleDark(){const dark=document.body.classList.toggle('dark');localStorage.setItem('azkari-dark',dark?'true':'false');closeMenu()}if(localStorage.getItem('azkari-dark')==='true')document.body.classList.add('dark');
-function chooseColors(){showModal('colorsModal');closeMenu()}function setAccent(c){if(c==='purple')delete document.body.dataset.accent;else document.body.dataset.accent=c;localStorage.setItem('azkari-accent',c);closeModal('colorsModal')}if(localStorage.getItem('azkari-accent')&&localStorage.getItem('azkari-accent')!=='purple')document.body.dataset.accent=localStorage.getItem('azkari-accent');
-async function shareApp(){const data={title:'أذكاري',text:'شارك تطبيق أذكاري مع من تحب، فالدال على الخير كفاعله.',url:location.href};closeMenu();try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}await copyShare()}async function copyShare(){const t='أذكاري 🌿 شارك التطبيق مع من تحب للأجر والثواب: '+location.href;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);alert('تم نسخ رابط التطبيق، أرسله لمن تحب');return}}catch(e){}const field=document.createElement('textarea');field.value=t;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}field.remove();if(ok)alert('تم نسخ رابط التطبيق، أرسله لمن تحب');else prompt('انسخ رابط التطبيق للمشاركة:',t)}
-function dayKey(i){return new Date().toLocaleDateString('en-CA')+'-'+i}function count(i){return Number(counts[dayKey(i)]||0)}function openCounter(i){active=i;renderCounter();showModal('counterModal');closeMenu()}function renderCounter(){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),v=count(active);document.getElementById('counterTitle').textContent=settings.names[active];document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('counterTarget').textContent='العدد المطلوب: '+target.toLocaleString('ar-IQ');document.getElementById('counterProgress').style.width=Math.min(100,v/target*100)+'%';document.getElementById('counterStatus').textContent=v>=target?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓':'واصل الذكر، جعل الله ذلك في ميزان حسناتك'}
-function resizeCounter(delta){counterSize=Math.max(90,Math.min(240,counterSize+delta));document.querySelector('.counter-tap').style.setProperty('--counter-size',counterSize+'px');document.querySelector('.counter-tap').style.width=counterSize+'px';document.querySelector('.counter-tap').style.height=counterSize+'px'}
-function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]);counts[dayKey(active)]=Math.min(target,count(active)+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(count(active)>=target){const day=(new Date().getDay()+6)%7,index=42+active*7+day;if(checks[index]&&!checks[index].checked){checks[index].checked=true;saveChecks()}else if(!checks[index]){checks[index]=true;saveChecks()} }renderCounter()}function resetCount(){if(!confirm('هل تريد تصفير عداد هذا الذكر لهذا اليوم؟'))return;delete counts[dayKey(active)];localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter()}
-function openSettings(){closeMenu();const host=document.getElementById('settingsFields');host.innerHTML='';settings.names.forEach((n,i)=>{const box=document.createElement('div');box.className='settings-line';const lab=document.createElement('label');lab.textContent=namesDefault[i];const inp=document.createElement('input');inp.id='name'+i;inp.value=n;const lab2=document.createElement('label');lab2.textContent='العدد المطلوب';const inp2=document.createElement('input');inp2.id='target'+i;inp2.type='number';inp2.min='1';inp2.value=settings.targets[i];box.append(lab,inp,lab2,inp2);host.appendChild(box)});showModal('settingsModal')}function saveSettings(){settings.names=settings.names.map((_,i)=>document.getElementById('name'+i).value.trim()||namesDefault[i]);settings.targets=settings.targets.map((_,i)=>Math.max(1,Number(document.getElementById('target'+i).value)||targetsDefault[i]));localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));closeModal('settingsModal');renderCounter()}
-function resetTicks(){if(!confirm('هل تريد مسح جميع علامات الصح؟'))return;checks.forEach(e=>e.checked=false);saveChecks();alert('تم مسح جميع العلامات')}
-const tickerDefault={words:['أستغفر الله العظيم وأتوب إليه','اللهم صل على محمد وآل محمد','سبحان الله والحمد لله ولا إله إلا الله والله أكبر','لا حول ولا قوة إلا بالله'],separator:'✦ ✦ ✦',speed:30,text:'#ffffff',star:'#ffd76a',bg:'#673b83'};let tickerSettings=load(TICKER_KEY,tickerDefault);
-function renderTicker(){const track=document.getElementById('tickerTrack');track.innerHTML='';const words=(tickerSettings.words&&tickerSettings.words.length?tickerSettings.words:tickerDefault.words);for(let copy=0;copy<2;copy++){const group=document.createElement('div');group.className='ticker-group';words.forEach((w,i)=>{const t=document.createElement('span');t.className='ticker-word';t.textContent=w;group.appendChild(t);const s=document.createElement('span');s.className='ticker-star';s.textContent=tickerSettings.separator||'✦ ✦ ✦';group.appendChild(s)});track.appendChild(group)}document.body.style.setProperty('--ticker-speed',Math.max(8,Math.min(180,Number(tickerSettings.speed)||30))+'s');document.body.style.setProperty('--ticker-fg',tickerSettings.text||'#ffffff');document.body.style.setProperty('--ticker-star',tickerSettings.star||'#ffd76a');document.body.style.setProperty('--ticker-bg',tickerSettings.bg||'#673b83')}
-function openTickerSettings(){closeMenu();document.getElementById('tickerWords').value=(tickerSettings.words||tickerDefault.words).join('\n');document.getElementById('tickerSeparator').value=tickerSettings.separator||'✦ ✦ ✦';document.getElementById('tickerSpeed').value=tickerSettings.speed||30;document.getElementById('tickerTextColor').value=tickerSettings.text||'#ffffff';document.getElementById('tickerStarColor').value=tickerSettings.star||'#ffd76a';document.getElementById('tickerBgColor').value=tickerSettings.bg||'#673b83';showModal('tickerModal')}function saveTickerSettings(){tickerSettings={words:document.getElementById('tickerWords').value.split('\n').map(s=>s.trim()).filter(Boolean),separator:document.getElementById('tickerSeparator').value||'✦ ✦ ✦',speed:Number(document.getElementById('tickerSpeed').value)||30,text:document.getElementById('tickerTextColor').value,star:document.getElementById('tickerStarColor').value,bg:document.getElementById('tickerBgColor').value};localStorage.setItem(TICKER_KEY,JSON.stringify(tickerSettings));renderTicker();closeModal('tickerModal')}renderTicker();
-function printPoster(){closeMenu();const img=document.querySelector('.poster');const run=()=>setTimeout(()=>window.print(),180);if(img&& !img.complete){img.onload=run;img.onerror=()=>{alert('تعذر تحميل صورة لوحة الورد؛ تأكد من وجود poster.png بجانب index.html');};}else if(img&&img.decode){img.decode().then(run).catch(run)}else run()}
-window.addEventListener('afterprint',()=>{document.querySelectorAll('.tick').forEach(e=>e.style.visibility='')});
-// زر الرجوع في الهاتف يغلق آخر نافذة أو القائمة المفتوحة أولاً.
-function closeTopLayer(){const modal=document.querySelector('.modal.show');if(modal){modal.classList.remove('show');return true}if(document.getElementById('menuPanel').classList.contains('open')){closeMenu();return true}return false}
-window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'){if(closeTopLayer())e.preventDefault()}});
-window.addEventListener('popstate',()=>{closeTopLayer();if(layerStack.length)layerStack.pop();history.pushState({azkari:true},'','#app')});history.replaceState({azkari:true},'','#app');history.pushState({azkari:true},'','#app');
-// Service worker update: force a fresh check and reload once when a new worker takes control.
-if('serviceWorker'in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js?v=9',{updateViaCache:'none'});reg.update().catch(()=>{});if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'})}reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)worker.postMessage({type:'SKIP_WAITING'})})});let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload()}});navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='AZKARI_UPDATED'&&!sessionStorage.getItem('azkari-reloaded-v9')){sessionStorage.setItem('azkari-reloaded-v9','1');location.reload()}})}catch(e){console.warn('Service worker registration failed',e)}})}
+const CHECK_KEY='wardi-weekly-2027-01-01-final-v3';
+const COUNT_KEY='azkari-counts-v3';
+const SETTINGS_KEY='azkari-settings-v3';
+const TICKER_KEY='azkari-ticker-settings-v2';
+
+const namesDefault=[
+ 'الاستغفار',
+ 'الصلاة الإبراهيمية',
+ 'الصلاة على النبي',
+ 'الحمد لله'
+];
+const targetsDefault=[5000,500,1000,1000];
+
+const tickerDefaults={
+ words:['سبحان الله','الحمد لله','لا إله إلا الله','الله أكبر','أستغفر الله العظيم','اللهم صل على محمد وآل محمد'],
+ stars:3,speed:35,text:'#542078',star:'#c18a20',bg:'#eadcf3'
+};
+
+function load(k,d){
+ try{
+  const v=JSON.parse(localStorage.getItem(k));
+  return v===null?d:v;
+ }catch(e){return d}
+}
+
+let tickerSettings=load(TICKER_KEY,tickerDefaults);
+let settings=load(SETTINGS_KEY,{
+ names:namesDefault.slice(),
+ targets:targetsDefault.slice()
+});
+let counts=load(COUNT_KEY,{});
+let active=0;
+
+const positions=Array.from({length:7},()=>[
+ 9.375,23.5352,36.8164,50.1953,63.7695,77.1484
+]);
+const mainY=[29.2969,33.2031,37.1094,41.0156,44.9219,48.8281,52.6693];
+const taskX=[54.8828,59.5703,64.2578,68.8477,73.4375,78.0273,82.6172];
+const taskY=[65.5,70.1,74.5,79.0];
+const pageX=[7.7148,13.8672,20.0195,26.1719,32.4219,38.5742,44.7266];
+const pageY=[78.9,82.55];
+
+const wrap=document.getElementById('posterWrap');
+
+function addTick(cls,label,x,y){
+ const e=document.createElement('input');
+ e.type='checkbox';
+ e.className='tick '+cls;
+ e.setAttribute('aria-label',label);
+ e.style.left=x+'%';
+ e.style.top=y+'%';
+ wrap.appendChild(e);
+}
+
+mainY.forEach((y,r)=>
+ positions[r].forEach((x,c)=>
+  addTick('main',`اليوم ${r+1} الورد ${c+1}`,x,y)
+ )
+);
+
+taskY.forEach((y,r)=>
+ taskX.forEach((x,c)=>
+  addTick('task',`العمل اليومي ${r+1} اليوم ${c+1}`,x,y)
+ )
+);
+
+let p=1;
+pageY.forEach(y=>
+ pageX.forEach(x=>
+  addTick('page',`صفحة القرآن ${p++}`,x,y)
+ )
+);
+
+const checks=[...document.querySelectorAll('.tick')];
+
+function saveChecks(){
+ localStorage.setItem(CHECK_KEY,JSON.stringify(checks.map(x=>x.checked)));
+}
+
+try{
+ const saved=JSON.parse(localStorage.getItem(CHECK_KEY)||'[]');
+ checks.forEach((e,i)=>e.checked=!!saved[i]);
+}catch(e){}
+
+checks.forEach(e=>{
+ e.addEventListener('change',()=>{
+  if(!e.checked){
+   const answer=confirm('هل تريد حذف علامة الصح من هذا المربع؟');
+   if(!answer){
+    e.checked=true;
+    return;
+   }
+  }
+  saveChecks();
+ });
+});
+
+function toggleMenu(){
+ const panel=document.getElementById('menuPanel');
+ if(panel.classList.contains('open')){
+  closeMenu();
+ }else{
+  panel.classList.add('open');
+  pushBackState('menu');
+ }
+}
+
+function closeMenu(){
+ const panel=document.getElementById('menuPanel');
+ if(!panel.classList.contains('open'))return;
+ panel.classList.remove('open');
+ if(history.state&&history.state.azkari==='menu'){
+  history.back();
+ }
+}
+
+function closeModal(id){
+ const modal=document.getElementById(id);
+ if(!modal.classList.contains('show'))return;
+ modal.classList.remove('show');
+ if(history.state&&String(history.state.azkari||'').startsWith('modal')){
+  history.back();
+ }
+}
+
+function pushBackState(kind){
+ try{
+  history.pushState({azkari:kind},'','#'+kind);
+ }catch(e){}
+}
+
+function handleAppBack(){
+ const shown=[...document.querySelectorAll('.modal.show')];
+ if(shown.length){
+  shown[shown.length-1].classList.remove('show');
+  return true;
+ }
+ if(document.getElementById('menuPanel').classList.contains('open')){
+  document.getElementById('menuPanel').classList.remove('open');
+  return true;
+ }
+ return false;
+}
+
+window.addEventListener('popstate',()=>{
+ handleAppBack();
+});
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')handleAppBack();
+});
+
+function toggleDark(){
+ const on=document.body.classList.toggle('dark');
+ localStorage.setItem('azkari-dark',on?'true':'false');
+ updateDarkLabel();
+ closeMenu();
+}
+
+function updateDarkLabel(){
+ document.getElementById('darkToggle').textContent=
+ document.body.classList.contains('dark')
+ ?'☀️ الوضع النهاري':'🌙 الوضع الليلي';
+}
+
+if(localStorage.getItem('azkari-dark')==='true'){
+ document.body.classList.add('dark');
+}
+updateDarkLabel();
+
+function openColorSettings(){
+ closeMenu();
+ document.getElementById('colorModal').classList.add('show');
+ pushBackState('modal-color');
+}
+
+function setAccent(c){
+ if(c==='purple'){
+  document.body.removeAttribute('data-accent');
+ }else{
+  document.body.dataset.accent=c;
+ }
+ localStorage.setItem('azkari-accent',c);
+ closeModal('colorModal');
+}
+
+const savedAccent=localStorage.getItem('azkari-accent');
+if(savedAccent&&savedAccent!=='purple'){
+ document.body.dataset.accent=savedAccent;
+}
+
+async function shareApp(){
+ closeMenu();
+ const url=location.href.split('#')[0];
+ const text='أذكاري 🌿 شارك التطبيق مع من تحب، فالدال على الخير كفاعله.';
+
+ try{
+  if(navigator.share){
+   await navigator.share({
+    title:'أذكاري',
+    text:text,
+    url:url
+   });
+   return;
+  }
+ }catch(e){
+  if(e.name==='AbortError')return;
+ }
+
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(text+' '+url);
+   alert('تم نسخ رابط التطبيق، يمكنك مشاركته الآن.');
+   return;
+  }
+ }catch(e){}
+
+ window.prompt('انسخ رابط التطبيق لمشاركته:',url);
+}
+
+function dayKey(i){
+ const d=new Date();
+ const date=[
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,'0'),
+  String(d.getDate()).padStart(2,'0')
+ ].join('-');
+ return date+'-'+i;
+}
+
+function count(i){
+ return Number(counts[dayKey(i)]||0);
+}
+
+function openCounter(i){
+ active=i;
+ renderCounter();
+ closeMenu();
+ document.getElementById('counterModal').classList.add('show');
+ pushBackState('modal-counter');
+}
+
+function renderCounter(){
+ const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]);
+ const v=count(active);
+
+ document.getElementById('counterTitle').textContent=settings.names[active];
+ document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');
+ document.getElementById('beadValue').textContent=v.toLocaleString('ar-IQ');
+ document.getElementById('counterTarget').textContent=
+ 'العدد المطلوب: '+target.toLocaleString('ar-IQ');
+
+ document.getElementById('counterProgress').style.width=
+ Math.min(100,v/target*100)+'%';
+
+ document.getElementById('counterStatus').textContent=
+ v>=target
+ ?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓'
+ :'واصل الذكر، جعل الله ذلك في ميزان حسناتك';
+}
+
+function addCount(n){
+ const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]);
+ const before=count(active);
+ counts[dayKey(active)]=Math.min(target,before+n);
+ localStorage.setItem(COUNT_KEY,JSON.stringify(counts));
+
+ if(before<target&&count(active)>=target){
+  const day=(new Date().getDay()+6)%7;
+  const index=42+active*7+day;
+  if(checks[index]){
+   checks[index].checked=true;
+  }
+  checks[index].checked=true;
+  saveChecks();
+  alert('تقبل الله منك، اكتمل الذكر ووُضعت علامة الصح');
+ }
+ renderCounter();
+}
+
+function resetCount(){
+ if(!confirm('هل تريد تصفير عداد هذا الذكر لهذا اليوم؟'))return;
+ delete counts[dayKey(active)];
+ localStorage.setItem(COUNT_KEY,JSON.stringify(counts));
+ renderCounter();
+}
+
+function openSettings(){
+ closeMenu();
+ const host=document.getElementById('settingsFields');
+ host.innerHTML='';
+
+ settings.names.forEach((n,i)=>{
+  const box=document.createElement('div');
+  box.className='settings-line';
+
+  const nameLabel=document.createElement('label');
+  nameLabel.textContent=namesDefault[i];
+
+  const nameInput=document.createElement('input');
+  nameInput.id='name'+i;
+  nameInput.value=n;
+  nameInput.setAttribute('aria-label','اسم الذكر');
+
+  const targetLabel=document.createElement('label');
+  targetLabel.textContent='العدد المطلوب';
+
+  const targetInput=document.createElement('input');
+  targetInput.id='target'+i;
+  targetInput.type='number';
+  targetInput.min='1';
+  targetInput.value=Number(settings.targets[i])||targetsDefault[i];
+
+  box.append(nameLabel,nameInput,targetLabel,targetInput);
+  host.appendChild(box);
+ });
+
+ document.getElementById('settingsModal').classList.add('show');
+ pushBackState('modal-settings');
+}
+
+function saveSettings(){
+ settings.names=settings.names.map((_,i)=>
+  document.getElementById('name'+i).value.trim()||namesDefault[i]
+ );
+ settings.targets=settings.targets.map((_,i)=>
+  Math.max(1,Number(document.getElementById('target'+i).value)||targetsDefault[i])
+ );
+
+ localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+ closeModal('settingsModal');
+ renderCounter();
+}
+
+function renderTicker(){
+ const track=document.getElementById('tickerTrack');
+ track.innerHTML='';
+
+ const words=(tickerSettings.words||tickerDefaults.words)
+ .map(x=>String(x).trim()).filter(Boolean);
+
+ const stars='★'.repeat(
+  Math.max(1,Math.min(10,Number(tickerSettings.stars)||3))
+ );
+
+ const sequence=[];
+ words.forEach((word,i)=>{
+  if(i)sequence.push({text:stars,stars:true});
+  sequence.push({text:word,stars:false});
+ });
+
+ if(!sequence.length){
+  sequence.push({text:'سبحان الله',stars:false});
+ }
+
+ // تكرار المحتوى مرتين حتى يستمر الشريط بلا توقف
+ const full=[...sequence,{text:stars,stars:true},...sequence];
+
+ full.forEach(item=>{
+  const span=document.createElement('span');
+  span.textContent=item.text;
+  if(item.stars)span.className='stars';
+  track.appendChild(span);
+ });
+
+ track.style.animation='none';
+ void track.offsetWidth;
+ track.style.animation='';
+
+ const ticker=document.getElementById('ticker');
+ ticker.style.setProperty('--ticker-speed',
+  Math.max(5,Math.min(180,Number(tickerSettings.speed)||35))+'s');
+ ticker.style.setProperty('--ticker-text',tickerSettings.text||tickerDefaults.text);
+ ticker.style.setProperty('--ticker-stars',tickerSettings.star||tickerDefaults.star);
+ ticker.style.setProperty('--ticker-bg',tickerSettings.bg||tickerDefaults.bg);
+}
+
+function openTickerSettings(){
+ closeMenu();
+
+ document.getElementById('tickerWords').value=
+ (tickerSettings.words||tickerDefaults.words).join('\n');
+ document.getElementById('tickerStars').value=tickerSettings.stars||3;
+ document.getElementById('tickerSpeed').value=tickerSettings.speed||35;
+ document.getElementById('tickerTextColor').value=tickerSettings.text||tickerDefaults.text;
+ document.getElementById('tickerStarColor').value=tickerSettings.star||tickerDefaults.star;
+ document.getElementById('tickerBgColor').value=tickerSettings.bg||tickerDefaults.bg;
+
+ document.getElementById('tickerModal').classList.add('show');
+ pushBackState('modal-ticker');
+}
+
+function saveTickerSettings(){
+ tickerSettings={
+  words:document.getElementById('tickerWords').value.split('\n').map(x=>x.trim()).filter(Boolean),
+  stars:Math.max(1,Math.min(10,Number(document.getElementById('tickerStars').value)||3)),
+  speed:Math.max(5,Math.min(180,Number(document.getElementById('tickerSpeed').value)||35)),
+  text:document.getElementById('tickerTextColor').value,
+  star:document.getElementById('tickerStarColor').value,
+  bg:document.getElementById('tickerBgColor').value
+ };
+
+ if(!tickerSettings.words.length){
+  tickerSettings.words=tickerDefaults.words.slice();
+ }
+
+ localStorage.setItem(TICKER_KEY,JSON.stringify(tickerSettings));
+ renderTicker();
+ closeModal('tickerModal');
+}
+
+function resetTicks(){
+ if(!confirm('هل تريد مسح جميع علامات الصح من اللوحة؟'))return;
+ checks.forEach(e=>e.checked=false);
+ saveChecks();
+ alert('تم مسح جميع العلامات.');
+}
+
+function printPage(){
+ closeMenu();
+ document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
+
+ setTimeout(()=>{
+  window.focus();
+  window.print();
+ },300);
+}
+
+function addHitAreas(){
+ taskY.forEach((y,i)=>{
+  const b=document.createElement('button');
+  b.className='adhkar-hit';
+  b.style.top=(y-2.1)+'%';
+  b.setAttribute('aria-label','فتح عداد '+namesDefault[i]);
+  b.onclick=()=>openCounter(i);
+  wrap.appendChild(b);
+ });
+}
+
+document.addEventListener('click',e=>{
+ const menu=document.getElementById('menuPanel');
+ const appMenu=document.querySelector('.app-menu');
+ if(menu.classList.contains('open')&&!appMenu.contains(e.target)){
+  closeMenu();
+ }
+});
+
+addHitAreas();
+renderTicker();
 </script>
+
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('./sw.js');
+   registration.update().catch(()=>{});
+  }catch(e){
+   console.log('Service worker error',e);
+  }
+ });
+}
+</script>
+
 </body>
 </html>
