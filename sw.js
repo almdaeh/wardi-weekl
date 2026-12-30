@@ -1,66 +1,36 @@
-const CACHE_NAME = 'azkari-cache-v9';
+const CACHE_NAME = 'azkari-version-4';
 
-const APP_FILES = [
+const FILES = [
   './',
   './index.html',
-  './manifest.webmanifest',
   './poster.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './manifest.webmanifest'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
+  self.skipWaiting();
 
-    await Promise.all(APP_FILES.map(async file => {
-      try {
-        const response = await fetch(file, {
-          cache: 'reload'
-        });
-
-        if (response.ok) {
-          await cache.put(file, response);
-        }
-      } catch (_) {}
-    }));
-
-    await self.skipWaiting();
-  })());
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(FILES).catch(() => {})
+    )
+  );
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
 
-    await Promise.all(
-      keys
-        .filter(key => key !== CACHE_NAME)
-        .map(key => caches.delete(key))
-    );
+      await Promise.all(
+        keys
+          .filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      );
 
-    await self.clients.claim();
-
-    const clients = await self.clients.matchAll({
-      type: 'window',
-      includeUncontrolled: true
-    });
-
-    clients.forEach(client => {
-      client.postMessage({
-        type: 'AZKARI_UPDATED'
-      });
-    });
-  })());
-});
-
-self.addEventListener('message', event => {
-  if (
-    event.data &&
-    event.data.type === 'SKIP_WAITING'
-  ) {
-    self.skipWaiting();
-  }
+      await self.clients.claim();
+    })()
+  );
 });
 
 self.addEventListener('fetch', event => {
@@ -72,62 +42,37 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // تحديث صفحات HTML من الإنترنت أولاً
-  if (
-    request.mode === 'navigate' ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname === '/'
-  ) {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(request, {
-          cache: 'no-store'
-        });
-
-        if (fresh && fresh.ok) {
-          const cache = await caches.open(CACHE_NAME);
-
-          await cache.put(
-            './index.html',
-            fresh.clone()
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put('./index.html', copy)
           );
-        }
-
-        return fresh;
-
-      } catch (_) {
-        return (
-          await caches.match(request) ||
-          await caches.match('./index.html')
-        );
-      }
-    })());
-
+          return response;
+        })
+        .catch(async () => {
+          return await caches.match('./index.html')
+            || await caches.match('./');
+        })
+    );
     return;
   }
 
-  // الصور والملفات الأخرى
-  event.respondWith((async () => {
-    const cached = await caches.match(request);
-
-    if (cached) return cached;
-
-    try {
-      const fresh = await fetch(request);
-
-      if (fresh && fresh.ok) {
-        const cache = await caches.open(CACHE_NAME);
-
-        cache.put(request, fresh.clone());
-      }
-
-      return fresh;
-
-    } catch (_) {
-      return new Response('', {
-        status: 503,
-        statusText: 'Offline'
+  event.respondWith(
+    caches.match(request).then(cached => {
+      const network = fetch(request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put(request, copy)
+          );
+        }
+        return response;
       });
-    }
-  })());
+
+      return cached || network;
+    })
+  );
 });
