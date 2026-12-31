@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#f5eafa;font-family:Tahoma,Arial,sans-serif}
-body{color:#392047}
+body{color:#392047;padding-top:max(30px,env(safe-area-inset-top))}
 .wrap{position:relative;width:100%;max-width:900px;margin:0 auto;line-height:0;overflow:hidden}
 .poster{display:block;width:100%;height:auto}
 button{border:0;border-radius:10px;padding:10px 16px;background:var(--accent,#673b83);color:#fff;font:14px Tahoma,Arial,sans-serif;cursor:pointer}
@@ -23,7 +23,7 @@ button:focus-visible,.tick:focus-visible{outline:3px solid #d69b28;outline-offse
 .ticker-track{display:flex;align-items:center;gap:18px;width:max-content;white-space:nowrap;will-change:transform;animation:tickerMove var(--ticker-speed,35s) linear infinite;color:var(--ticker-text,#fff);font-weight:900;font-size:clamp(13px,3vw,27px);line-height:1}
 .ticker-track span{display:inline-block;flex:none;text-shadow:0 1px 2px #321342}
 .ticker-track .stars{color:var(--ticker-stars,#ffd21c);letter-spacing:2px}
-@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .app-menu{position:absolute;z-index:20;left:2.3%;top:4.8%}
 .menu-panel{display:none;position:absolute;left:0;top:48px;width:min(260px,80vw);padding:9px;background:#fff;border:1px solid #d8b9e8;border-radius:14px;box-shadow:0 8px 25px #39204a55;line-height:1.5}
 .menu-panel.open{display:grid;gap:7px}
@@ -68,9 +68,9 @@ body[data-accent="green"]{--accent:#28734c}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation-duration:180s}}
 @media print{
  @page{size:A4 portrait;margin:0}
- html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  .actions,.app-menu,.menu-hotspot,.ticker-overlay,.modal,.minimized,.adhkar-hit{display:none!important}
- .wrap{position:fixed!important;left:6mm!important;top:0!important;width:198mm!important;height:297mm!important;max-width:none!important;overflow:hidden!important;break-inside:avoid!important}
+ .wrap{position:absolute!important;left:6mm!important;top:0!important;width:198mm!important;height:297mm!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;break-inside:avoid!important}
  .poster{position:absolute!important;inset:0!important;width:198mm!important;height:297mm!important;object-fit:fill!important}
  .tick{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
@@ -160,7 +160,15 @@ let p=1;pageY.forEach(y=>pageX.forEach(x=>addTick('page',`صفحة القرآن 
 const checks=[...wrap.querySelectorAll('.tick')];
 try{const saved=JSON.parse(localStorage.getItem(CHECK_KEY)||'[]');checks.forEach((e,i)=>e.checked=!!saved[i])}catch(e){}
 function saveChecks(){localStorage.setItem(CHECK_KEY,JSON.stringify(checks.map(e=>e.checked)))}
-checks.forEach(e=>e.addEventListener('change',()=>{if(!e.checked&&!confirm('هل تريد إزالة علامة الصح من هذا المربع؟'))e.checked=true;saveChecks()}));
+checks.forEach(e=>{
+ e.addEventListener('click',event=>{
+  if(e.checked&&!confirm('هل تريد إزالة علامة الصح من هذا المربع؟')){
+   event.preventDefault();
+   return;
+  }
+ });
+ e.addEventListener('change',()=>saveChecks());
+});
 function toggleMenu(){const panel=document.getElementById('menuPanel');panel.classList.toggle('open');if(panel.classList.contains('open'))pushBackState('menu')}
 function closeMenu(){document.getElementById('menuPanel').classList.remove('open')}
 function pushBackState(kind){try{history.pushState({azkari:kind,depth:++backDepth},'','#'+kind+'-'+backDepth)}catch(e){}}
@@ -177,7 +185,7 @@ function count(i){return Number(counts[dayKey(i)]||0)}
 function openCounter(i){active=i;renderCounter();document.getElementById('counterModal').classList.add('show');closeMenu();pushBackState('counter')}
 function renderCounter(){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),v=count(active);document.getElementById('counterTitle').textContent=settings.names[active]||namesDefault[active];document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('beadValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('counterTarget').textContent='العدد المطلوب: '+target.toLocaleString('ar-IQ');document.getElementById('counterProgress').style.width=Math.min(100,v/target*100)+'%';document.getElementById('counterStatus').textContent=v>=target?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓':'واصل الذكر، جعل الله ذلك في ميزان حسناتك'}
 function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),before=count(active);counts[dayKey(active)]=Math.min(target,before+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(before<target&&count(active)>=target){const day=(new Date().getDay()+6)%7,index=42+active*7+day;if(checks[index]){checks[index].checked=true;saveChecks();}alert('تقبل الله منك، اكتمل العدد المطلوب')}renderCounter()}
-function resetCount(){if(!confirm('هل تريد تصفير عداد هذا الذكر لهذا اليوم؟'))return;delete counts[dayKey(active)];localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter()}
+function resetCount(){counts[dayKey(active)]=0;localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter();}
 function minimizeCounter(){document.getElementById('counterModal').classList.remove('show');document.getElementById('restoreCounter').classList.add('show');minimized=true}
 function restoreCounter(){if(!minimized)return;document.getElementById('restoreCounter').classList.remove('show');document.getElementById('counterModal').classList.add('show')}
 function openSettings(){closeMenu();const host=document.getElementById('settingsFields');host.innerHTML='';namesDefault.forEach((n,i)=>{const box=document.createElement('div');box.className='settings-line';const safe=String(settings.names[i]||n).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');box.innerHTML=`<label>${n}</label><input id="name${i}" aria-label="اسم الذكر" value="${safe}"><label>العدد المطلوب</label><input id="target${i}" type="number" min="1" value="${Number(settings.targets[i])||targetsDefault[i]}">`;host.appendChild(box)});document.getElementById('settingsModal').classList.add('show');pushBackState('settings')}
@@ -185,8 +193,8 @@ function saveSettings(){settings={names:namesDefault.map((n,i)=>document.getElem
 function renderTicker(){const track=document.getElementById('tickerTrack');track.innerHTML='';let words=(tickerSettings.words||tickerDefaults.words).map(x=>String(x).trim()).filter(Boolean);if(!words.length)words=tickerDefaults.words;const stars='★'.repeat(Math.max(1,Math.min(10,Number(tickerSettings.stars)||3)));const seq=[];words.forEach((word,i)=>{if(i)seq.push({t:stars,s:true});seq.push({t:word,s:false})});const group=seq.concat([{t:stars,s:true}]);[...group,...group].forEach(item=>{const span=document.createElement('span');span.textContent=item.t;if(item.s)span.className='stars';track.appendChild(span)});track.style.animation='none';void track.offsetWidth;track.style.animation='';document.querySelector('.ticker-overlay').style.setProperty('--ticker-speed',Math.max(5,Math.min(180,Number(tickerSettings.speed)||35))+'s');document.querySelector('.ticker-overlay').style.setProperty('--ticker-text',tickerSettings.text||'#fff');document.querySelector('.ticker-overlay').style.setProperty('--ticker-stars',tickerSettings.star||'#ffd21c')}
 function openTickerSettings(){closeMenu();document.getElementById('tickerWords').value=(tickerSettings.words||tickerDefaults.words).join('\n');document.getElementById('tickerStars').value=tickerSettings.stars||3;document.getElementById('tickerSpeed').value=tickerSettings.speed||35;document.getElementById('tickerTextColor').value=tickerSettings.text||'#ffffff';document.getElementById('tickerStarColor').value=tickerSettings.star||'#ffd21c';document.getElementById('tickerModal').classList.add('show');pushBackState('ticker-settings')}
 function saveTickerSettings(){tickerSettings={words:document.getElementById('tickerWords').value.split('\n').map(x=>x.trim()).filter(Boolean),stars:Math.max(1,Math.min(10,Number(document.getElementById('tickerStars').value)||3)),speed:Math.max(5,Math.min(180,Number(document.getElementById('tickerSpeed').value)||35)),text:document.getElementById('tickerTextColor').value,star:document.getElementById('tickerStarColor').value};localStorage.setItem(TICKER_KEY,JSON.stringify(tickerSettings));renderTicker();closeModal('tickerModal')}
-function resetTicks(){if(!confirm('هل تريد مسح جميع علامات الصح؟'))return;checks.forEach(e=>e.checked=false);saveChecks();alert('تم مسح جميع العلامات.')}
-function printPage(){closeMenu();document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));setTimeout(()=>window.print(),250)}
+function resetTicks(){checks.forEach(e=>{e.checked=false});saveChecks();alert('تم مسح جميع العلامات.');}
+function printPage(){closeMenu();document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));try{window.print()}catch(e){alert('تعذر فتح الطباعة في هذا المتصفح. افتح الصفحة بمتصفح Chrome ثم اختر طباعة.')}}
 function handleBack(){const shown=[...document.querySelectorAll('.modal.show')];if(shown.length){shown[shown.length-1].classList.remove('show');return true}if(minimized){minimized=false;document.getElementById('restoreCounter').classList.remove('show');return true}if(document.getElementById('menuPanel').classList.contains('open')){closeMenu();return true}return false}
 window.addEventListener('popstate',()=>{handleBack();try{history.replaceState({azkari:'home'},' ',location.pathname+location.search)}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')handleBack()});
