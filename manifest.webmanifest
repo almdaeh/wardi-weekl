@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "أذكاري",
+  "short_name": "أذكاري",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5eafa",
+  "theme_color": "#673b83",
+  "description": "وردك الأسبوعي وأذكارك اليومية مع حفظ العلامات والعدادات.",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
