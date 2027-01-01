@@ -1,78 +1,59 @@
-const CACHE_NAME = 'azkari-version-4';
 
-const FILES = [
+const CACHE_NAME = 'wardi-weekly-offline-v2';
+
+const APP_FILES = [
   './',
   './index.html',
+  './manifest.webmanifest',
   './poster.png',
-  './manifest.webmanifest'
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
-  self.skipWaiting();
-
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(FILES).catch(() => {})
-    )
+    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-
-      await Promise.all(
+    caches.keys().then(keys =>
+      Promise.all(
         keys
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
-      );
-
-      await self.clients.claim();
-    })()
+      )
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
-  const request = event.request;
-
-  if (request.method !== 'GET') return;
-
-  const url = new URL(request.url);
-
-  if (url.origin !== self.location.origin) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put('./index.html', copy)
-          );
-          return response;
-        })
-        .catch(async () => {
-          return await caches.match('./index.html')
-            || await caches.match('./');
-        })
-    );
-    return;
-  }
+  if (event.request.method !== 'GET') return;
 
   event.respondWith(
-    caches.match(request).then(cached => {
-      const network = fetch(request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(request, copy)
-          );
-        }
-        return response;
-      });
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
 
-      return cached || network;
+      return fetch(event.request)
+        .then(response => {
+          if (
+            response &&
+            response.ok &&
+            new URL(event.request.url).origin === self.location.origin
+          ) {
+            const copy = response.clone();
+
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(event.request, copy);
+            });
+          }
+
+          return response;
+        })
+        .catch(() => caches.match('./index.html'));
     })
   );
 });
