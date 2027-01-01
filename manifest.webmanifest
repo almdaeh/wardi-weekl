@@ -1,6 +1,6 @@
 {
-  "name": "وردي الأسبوعي",
-  "short_name": "وردي",
+  "name": "أذكاري",
+  "short_name": "أذكاري",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#f5eafa",
   "theme_color": "#673b83",
-  "description": "متابعة الورد اليومي والأذكار وختمة القرآن مع حفظ العلامات على الجهاز.",
+  "description": "وردي الأسبوعي وأذكاري اليومية",
   "icons": [
     {
       "src": "icons/icon-192.png",
