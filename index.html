@@ -18,14 +18,14 @@ button{border:0;border-radius:10px;padding:10px 16px;background:var(--accent,#67
 button:focus-visible,.tick:focus-visible{outline:3px solid #d69b28;outline-offset:2px}
 
 /* القائمة والشريط فوق التصميم الأصلي من دون إضافة شريط خارجي */
-.menu-hotspot{position:absolute;z-index:8;left:2.3%;top:.35%;width:10.2%;height:4.1%;padding:0;background:transparent;border:0;border-radius:14px}
-.ticker-overlay{position:absolute;z-index:7;left:13%;top:.55%;width:84%;height:3.8%;overflow:hidden;display:flex;align-items:center;direction:rtl;pointer-events:none}
+.menu-hotspot{position:absolute;z-index:12;left:2.3%;top:.35%;width:10.2%;height:4.1%;min-height:30px;padding:0;background:linear-gradient(145deg,#8a39bd,#4b087b 70%);border:3px solid #e8b94d;border-radius:17px;color:#fff;font-size:clamp(20px,5vw,39px);font-weight:900;line-height:1;display:grid;place-items:center;box-shadow:inset 0 2px 4px #fff8,0 2px 5px #32134266}
+.ticker-overlay{position:absolute;z-index:9;left:13.1%;top:.55%;width:83.8%;height:3.8%;overflow:hidden;display:flex;align-items:center;direction:rtl;pointer-events:none}
 .ticker-track{display:flex;align-items:center;gap:18px;width:max-content;white-space:nowrap;will-change:transform;animation:tickerMove var(--ticker-speed,35s) linear infinite;color:var(--ticker-text,#fff);font-weight:900;font-size:clamp(13px,3vw,27px);line-height:1}
 .ticker-track span{display:inline-block;flex:none;text-shadow:0 1px 2px #321342}
 .ticker-track .stars{color:var(--ticker-stars,#ffd21c);letter-spacing:2px}
-@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.app-menu{position:absolute;z-index:20;left:2.3%;top:4.8%}
-.menu-panel{display:none;position:absolute;left:0;top:48px;width:min(260px,80vw);padding:9px;background:#fff;border:1px solid #d8b9e8;border-radius:14px;box-shadow:0 8px 25px #39204a55;line-height:1.5}
+@keyframes tickerMove{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.app-menu{position:absolute;z-index:30;left:2.3%;top:4.8%;pointer-events:none}
+.menu-panel{display:none;position:absolute;left:0;top:8px;width:min(260px,80vw);padding:9px;background:#fff;border:1px solid #d8b9e8;border-radius:14px;box-shadow:0 8px 25px #39204a55;line-height:1.5;pointer-events:auto}
 .menu-panel.open{display:grid;gap:7px}
 .menu-panel button{text-align:right;background:#f0e3f7;color:#45245f;width:100%;line-height:1.5}
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
@@ -79,7 +79,7 @@ body[data-accent="green"]{--accent:#28734c}
 <body>
 <div class="wrap" id="posterWrap">
  <img class="poster" src="poster.png" alt="وردي الأسبوعي">
- <button class="menu-hotspot" aria-label="فتح القائمة" onclick="toggleMenu()"></button>
+ <button class="menu-hotspot" aria-label="فتح القائمة" onclick="toggleMenu()">☰</button>
  <div class="ticker-overlay" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
  <div class="app-menu">
   <div class="menu-panel" id="menuPanel">
@@ -162,12 +162,11 @@ try{const saved=JSON.parse(localStorage.getItem(CHECK_KEY)||'[]');checks.forEach
 function saveChecks(){localStorage.setItem(CHECK_KEY,JSON.stringify(checks.map(e=>e.checked)))}
 checks.forEach(e=>{
  e.addEventListener('click',event=>{
-  if(e.checked&&!confirm('هل تريد إزالة علامة الصح من هذا المربع؟')){
+  if(!e.checked&&!window.confirm('هل تريد إزالة علامة الصح من هذا المربع؟')){
    event.preventDefault();
-   return;
   }
  });
- e.addEventListener('change',()=>saveChecks());
+ e.addEventListener('change',saveChecks);
 });
 function toggleMenu(){const panel=document.getElementById('menuPanel');panel.classList.toggle('open');if(panel.classList.contains('open'))pushBackState('menu')}
 function closeMenu(){document.getElementById('menuPanel').classList.remove('open')}
@@ -179,13 +178,27 @@ if(localStorage.getItem('azkari-dark')==='true')document.body.classList.add('dar
 function openColorSettings(){closeMenu();document.getElementById('colorModal').classList.add('show');pushBackState('modal')}
 function setAccent(c){if(c==='purple')delete document.body.dataset.accent;else document.body.dataset.accent=c;localStorage.setItem('azkari-accent',c);closeModal('colorModal')}
 const savedAccent=localStorage.getItem('azkari-accent');if(savedAccent&&savedAccent!=='purple')document.body.dataset.accent=savedAccent;
-async function shareApp(){closeMenu();const data={title:'وردي الأسبوعي',text:'وردي الأسبوعي 🌷 شارك التطبيق مع من تحب.',url:location.href};try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(data.text+' '+data.url);alert('تم نسخ رابط التطبيق، يمكنك مشاركته الآن.')}catch(e){window.prompt('انسخ رابط التطبيق لمشاركته:',data.url)}}
+async function shareApp(){
+ closeMenu();
+ const data={title:'أذكاري',text:'أذكاري 🌿 شارك التطبيق مع من تحب، فالدال على الخير كفاعله.',url:location.href};
+ if(navigator.share){
+  try{await navigator.share(data);return}catch(e){if(e&&e.name==='AbortError')return}
+ }
+ const text=data.text+' '+data.url;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);alert('تم نسخ رابط التطبيق، يمكنك إرساله الآن.');return}
+  const field=document.createElement('textarea');field.value=text;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.focus();field.select();
+  const copied=document.execCommand('copy');field.remove();
+  if(copied){alert('تم نسخ رابط التطبيق، يمكنك إرساله الآن.');return}
+ }catch(e){}
+ window.prompt('انسخ النص والرابط لمشاركة التطبيق:',text);
+}
 function dayKey(i){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'-'+i}
 function count(i){return Number(counts[dayKey(i)]||0)}
 function openCounter(i){active=i;renderCounter();document.getElementById('counterModal').classList.add('show');closeMenu();pushBackState('counter')}
 function renderCounter(){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),v=count(active);document.getElementById('counterTitle').textContent=settings.names[active]||namesDefault[active];document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('beadValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('counterTarget').textContent='العدد المطلوب: '+target.toLocaleString('ar-IQ');document.getElementById('counterProgress').style.width=Math.min(100,v/target*100)+'%';document.getElementById('counterStatus').textContent=v>=target?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓':'واصل الذكر، جعل الله ذلك في ميزان حسناتك'}
-function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),before=count(active);counts[dayKey(active)]=Math.min(target,before+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(before<target&&count(active)>=target){const day=(new Date().getDay()+6)%7,index=42+active*7+day;if(checks[index]){checks[index].checked=true;saveChecks();}alert('تقبل الله منك، اكتمل العدد المطلوب')}renderCounter()}
-function resetCount(){counts[dayKey(active)]=0;localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter();}
+function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),before=count(active);counts[dayKey(active)]=Math.min(target,before+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(before<target&&count(active)>=target){const day=(new Date().getDay()+2)%7,index=42+active*7+day;if(checks[index]){checks[index].checked=true;saveChecks();}alert('تقبل الله منك، اكتمل العدد المطلوب')}renderCounter()}
+function resetCount(){counts[dayKey(active)]=0;localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter();document.getElementById('counterStatus').textContent='تم تصفير العداد لهذا اليوم.';}
 function minimizeCounter(){document.getElementById('counterModal').classList.remove('show');document.getElementById('restoreCounter').classList.add('show');minimized=true}
 function restoreCounter(){if(!minimized)return;document.getElementById('restoreCounter').classList.remove('show');document.getElementById('counterModal').classList.add('show')}
 function openSettings(){closeMenu();const host=document.getElementById('settingsFields');host.innerHTML='';namesDefault.forEach((n,i)=>{const box=document.createElement('div');box.className='settings-line';const safe=String(settings.names[i]||n).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');box.innerHTML=`<label>${n}</label><input id="name${i}" aria-label="اسم الذكر" value="${safe}"><label>العدد المطلوب</label><input id="target${i}" type="number" min="1" value="${Number(settings.targets[i])||targetsDefault[i]}">`;host.appendChild(box)});document.getElementById('settingsModal').classList.add('show');pushBackState('settings')}
