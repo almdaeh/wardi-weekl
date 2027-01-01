@@ -1,44 +1,44 @@
-const CACHE_NAME = 'azkari-cache-2027-01-01-03';
 
-const APP_FILES = [
+const CACHE_NAME = 'azkari-cache-v32';
+
+const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './poster.png'
+  './poster.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
-// تثبيت النسخة الجديدة
 self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
+  self.skipWaiting();
 
-    await Promise.allSettled(
-      APP_FILES.map(file => cache.add(file))
-    );
-
-    await self.skipWaiting();
-  })());
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(ASSETS)
+    )
+  );
 });
 
-// تفعيل النسخة الجديدة وحذف التخزين القديم
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
 
-    await Promise.all(
-      keys
-        .filter(key =>
-          key.startsWith('azkari-cache-') &&
-          key !== CACHE_NAME
-        )
-        .map(key => caches.delete(key))
-    );
+      await Promise.all(
+        keys
+          .filter(key =>
+            key.startsWith('azkari-cache-') &&
+            key !== CACHE_NAME
+          )
+          .map(key => caches.delete(key))
+      );
 
-    await self.clients.claim();
-  })());
+      await self.clients.claim();
+    })()
+  );
 });
 
-// معالجة الطلبات
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -48,57 +48,43 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // تحديث الصفحة الرئيسية من الإنترنت أولاً
-  if (
-    request.mode === 'navigate' ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/')
-  ) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
 
-      try {
-        const response = await fetch(request, {
-          cache: 'no-store'
-        });
+            caches.open(CACHE_NAME).then(cache =>
+              cache.put('./index.html', copy)
+            );
+          }
 
-        if (response.ok) {
-          await cache.put(request, response.clone());
-        }
-
-        return response;
-
-      } catch (error) {
-        return (
-          await cache.match(request) ||
-          await cache.match('./index.html') ||
-          Response.error()
-        );
-      }
-    })());
+          return response;
+        })
+        .catch(() =>
+          caches.match('./index.html')
+        )
+    );
 
     return;
   }
 
-  // الملفات الأخرى
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
-
-    const update = fetch(request)
-      .then(response => {
+  event.respondWith(
+    caches.match(request).then(cached => {
+      const network = fetch(request).then(response => {
         if (response.ok) {
-          cache.put(request, response.clone());
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put(request, copy)
+          );
         }
+
         return response;
-      })
-      .catch(() => null);
+      });
 
-    if (cached) {
-      event.waitUntil(update);
-      return cached;
-    }
-
-    return (await update) || Response.error();
-  })());
+      return cached || network;
+    })
+  );
 });
