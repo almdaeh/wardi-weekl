@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>وردي الأسبوعي</title>
+<title>أذكاري</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#f5eafa;font-family:Tahoma,Arial,sans-serif}
@@ -31,7 +31,7 @@ button:focus-visible,.tick:focus-visible{outline:3px solid #d69b28;outline-offse
 .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
 .tick{position:absolute;z-index:5;transform:translate(-50%,-50%);width:4.6%;aspect-ratio:1;margin:0;padding:0;appearance:none;-webkit-appearance:none;border:2px solid #573275;border-radius:25%;background:rgba(255,255,255,.12);cursor:pointer;display:grid;place-items:center;line-height:1}
 .tick:checked{background:#ead8f8;border-color:#542078}
-.tick:checked:after{content:"✓";font:900 clamp(15px,3.2vw,27px) Arial;color:#542078;line-height:1}
+.tick:checked:after{content:"";width:30%;height:55%;border-right:3px solid #542078;border-bottom:3px solid #542078;transform:translateY(-12%) rotate(42deg);border-radius:1px}
 .tick.task{width:4.1%}
 .tick.page{width:4.8%;aspect-ratio:1.08}
 .adhkar-hit{position:absolute;z-index:6;right:0;width:15%;height:4.3%;border:0;background:transparent;padding:0;border-radius:0}
@@ -161,9 +161,9 @@ const checks=[...wrap.querySelectorAll('.tick')];
 try{const saved=JSON.parse(localStorage.getItem(CHECK_KEY)||'[]');checks.forEach((e,i)=>e.checked=!!saved[i])}catch(e){}
 function saveChecks(){localStorage.setItem(CHECK_KEY,JSON.stringify(checks.map(e=>e.checked)))}
 checks.forEach(e=>{
- e.addEventListener('click',event=>{
+ e.addEventListener('click',()=>{
   if(!e.checked&&!window.confirm('هل تريد إزالة علامة الصح من هذا المربع؟')){
-   event.preventDefault();
+   e.checked=true;
   }
  });
  e.addEventListener('change',saveChecks);
@@ -198,7 +198,7 @@ function count(i){return Number(counts[dayKey(i)]||0)}
 function openCounter(i){active=i;renderCounter();document.getElementById('counterModal').classList.add('show');closeMenu();pushBackState('counter')}
 function renderCounter(){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),v=count(active);document.getElementById('counterTitle').textContent=settings.names[active]||namesDefault[active];document.getElementById('counterValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('beadValue').textContent=v.toLocaleString('ar-IQ');document.getElementById('counterTarget').textContent='العدد المطلوب: '+target.toLocaleString('ar-IQ');document.getElementById('counterProgress').style.width=Math.min(100,v/target*100)+'%';document.getElementById('counterStatus').textContent=v>=target?'أحسنت، اكتمل العدد المطلوب لهذا اليوم ✓':'واصل الذكر، جعل الله ذلك في ميزان حسناتك'}
 function addCount(n){const target=Math.max(1,Number(settings.targets[active])||targetsDefault[active]),before=count(active);counts[dayKey(active)]=Math.min(target,before+n);localStorage.setItem(COUNT_KEY,JSON.stringify(counts));if(before<target&&count(active)>=target){const day=(new Date().getDay()+2)%7,index=42+active*7+day;if(checks[index]){checks[index].checked=true;saveChecks();}alert('تقبل الله منك، اكتمل العدد المطلوب')}renderCounter()}
-function resetCount(){counts[dayKey(active)]=0;localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter();document.getElementById('counterStatus').textContent='تم تصفير العداد لهذا اليوم.';}
+function resetCount(){if(!confirm('هل تريد تصفير عداد هذا الذكر لهذا اليوم؟'))return;counts[dayKey(active)]=0;localStorage.setItem(COUNT_KEY,JSON.stringify(counts));renderCounter();document.getElementById('counterStatus').textContent='تم تصفير العداد لهذا اليوم.';}
 function minimizeCounter(){document.getElementById('counterModal').classList.remove('show');document.getElementById('restoreCounter').classList.add('show');minimized=true}
 function restoreCounter(){if(!minimized)return;document.getElementById('restoreCounter').classList.remove('show');document.getElementById('counterModal').classList.add('show')}
 function openSettings(){closeMenu();const host=document.getElementById('settingsFields');host.innerHTML='';namesDefault.forEach((n,i)=>{const box=document.createElement('div');box.className='settings-line';const safe=String(settings.names[i]||n).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');box.innerHTML=`<label>${n}</label><input id="name${i}" aria-label="اسم الذكر" value="${safe}"><label>العدد المطلوب</label><input id="target${i}" type="number" min="1" value="${Number(settings.targets[i])||targetsDefault[i]}">`;host.appendChild(box)});document.getElementById('settingsModal').classList.add('show');pushBackState('settings')}
@@ -215,7 +215,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')handleBack()});
 renderTicker();
 </script>
 <script>
-if('serviceWorker'in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js');reg.update().catch(()=>{});}catch(e){}})}
+if('serviceWorker' in navigator){
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(refreshing)return;
+  refreshing=true;
+  window.location.reload();
+ });
+ async function checkAppUpdate(){
+  try{
+   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+   await reg.update();
+  }catch(e){}
+ }
+ window.addEventListener('load',checkAppUpdate);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')checkAppUpdate();
+ });
+}
 </script>
 </body>
 </html>
