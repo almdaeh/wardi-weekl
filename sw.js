@@ -1,73 +1,64 @@
-const CACHE_NAME = "azkari-static-v1";
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./poster.png",
-  "./apple-touch-icon.png",
-  "./icons/icon-48.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-1024.png"
+
+const CACHE_NAME = 'azkari-weekly-2027-v4';
+
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './poster.png',
+  './icon-48.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-1024.png',
+  './apple-touch-icon.png'
 ];
 
-self.addEventListener("install", event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
-    await self.skipWaiting();
-  })());
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(FILES))
+  );
+  self.skipWaiting();
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
 });
 
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
 
-  // Always try the network for the app page so published updates are picked up.
-  if (request.mode === "navigate" || request.destination === "document") {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request, {cache: "no-store"});
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put("./index.html", response.clone());
+  event.respondWith(
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
+
+      return fetch(event.request).then(response => {
+        if (
+          response &&
+          response.ok &&
+          new URL(event.request.url).origin === self.location.origin
+        ) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, copy);
+          });
         }
         return response;
-      } catch {
-        return (await caches.match(request)) || (await caches.match("./index.html"));
-      }
-    })());
-    return;
-  }
-
-  event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) {
-      fetch(request).then(async response => {
-        if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
+      }).catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
         }
-      }).catch(() => {});
-      return cached;
-    }
-    try {
-      const response = await fetch(request);
-      if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
-      }
-      return response;
-    } catch {
-      return new Response("غير متصل بالإنترنت", {status: 503, headers: {"Content-Type":"text/plain; charset=utf-8"}});
-    }
-  })());
+        return new Response('', {status: 503});
+      });
+    })
+  );
 });
