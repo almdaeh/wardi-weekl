@@ -10,36 +10,25 @@
 <style>
 *{box-sizing:border-box}
 
-:root{
- --purple:#713b91;
- --dark:#351449;
- --gold:#bd913c;
- --cream:#fffaf0;
- --line:#bba5c2;
-}
-
 html,body{
  margin:0;
  width:100%;
  height:100%;
  overflow:hidden;
  font-family:Tahoma,Arial,sans-serif;
- background:#f8effb;
- color:var(--dark);
+ background:#f7eafa;
+ color:#351449;
 }
-
-button{font-family:inherit}
 
 .app{
  width:100%;
  height:100vh;
  height:100dvh;
  display:grid;
- grid-template-rows:38px 105px minmax(0,1fr) minmax(0,1.05fr) 65px;
- gap:5px;
- padding:5px 5px max(12px,env(safe-area-inset-bottom));
+ grid-template-rows:48px minmax(0,1fr) 48px;
+ gap:4px;
+ padding:4px 4px max(4px,env(safe-area-inset-bottom));
  overflow:hidden;
- min-width:0;
 }
 
 /* الشريط العلوي */
@@ -48,11 +37,10 @@ button{font-family:inherit}
  display:flex;
  align-items:center;
  gap:7px;
- background:#f3e5f8;
- border:1px solid #d4b5df;
- border-radius:14px;
  padding:3px 6px;
- min-height:0;
+ border:1px solid #d4b5df;
+ border-radius:16px;
+ background:#f3e5f8;
  min-width:0;
 }
 
@@ -63,25 +51,26 @@ button{font-family:inherit}
 }
 
 .menuBtn{
- width:42px;
- height:34px;
+ width:48px;
+ height:42px;
  border:0;
- border-radius:10px;
- background:var(--purple);
+ border-radius:12px;
+ background:#713b91;
  color:white;
- font-size:24px;
+ font-size:27px;
+ cursor:pointer;
 }
 
 .menu{
  display:none;
  position:absolute;
  right:0;
- top:39px;
- background:white;
- border:2px solid var(--gold);
- border-radius:10px;
+ top:48px;
+ width:200px;
  padding:5px;
- width:190px;
+ background:white;
+ border:2px solid #bd913c;
+ border-radius:12px;
  box-shadow:0 5px 20px #0003;
  z-index:50;
 }
@@ -89,23 +78,26 @@ button{font-family:inherit}
 .menu.show{display:block}
 
 .menu button{
+ display:block;
  width:100%;
- padding:10px;
+ padding:12px 8px;
  border:0;
+ border-radius:8px;
  background:white;
- color:var(--dark);
+ color:#351449;
  text-align:right;
- border-radius:6px;
+ font-family:inherit;
+ font-size:14px;
 }
 
-.menu button:hover{background:#f1e3f5}
+.menu button:active{background:#eadcf3}
 
 .ticker{
  flex:1;
  min-width:0;
- height:30px;
+ height:36px;
  overflow:hidden;
- border-radius:9px;
+ border-radius:10px;
  background:#eadcf3;
  display:flex;
  align-items:center;
@@ -117,7 +109,7 @@ button{font-family:inherit}
  width:max-content;
  white-space:nowrap;
  animation:marquee 35s linear infinite;
- font-size:clamp(11px,2.5vw,17px);
+ font-size:clamp(12px,3vw,18px);
  font-weight:bold;
  color:#542078;
 }
@@ -130,339 +122,120 @@ button{font-family:inherit}
  to{transform:translateX(-50%)}
 }
 
-/* رأس الصفحة */
+/* مساحة الصورة */
 
-.header{
+.poster-area{
+ min-height:0;
  min-width:0;
- overflow:hidden;
- border:2px solid var(--gold);
- border-radius:17px;
- background:linear-gradient(120deg,#edcef5,#fff8ef,#e4c2ed);
- display:grid;
- grid-template-columns:minmax(0,.9fr) minmax(0,2.2fr) minmax(0,.9fr);
+ display:flex;
  align-items:center;
- text-align:center;
- padding:4px;
-}
-
-.sideBox{
- min-width:0;
+ justify-content:center;
  overflow:hidden;
- background:#fffaf0;
- border:1px solid var(--gold);
- border-radius:45% 45% 35% 35%;
- padding:4px 2px;
- font-weight:bold;
- font-size:clamp(8px,2.1vw,14px);
- line-height:1.5;
 }
 
-.sideBox strong{
+.poster-stage{
+ position:relative;
+ height:100%;
+ width:auto;
+ aspect-ratio:2/3;
+ max-width:100%;
+ max-height:100%;
+ flex-shrink:1;
+}
+
+.poster-img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:fill;
  display:block;
- color:#542078;
- font-size:clamp(10px,2.5vw,17px);
+ user-select:none;
+ -webkit-user-drag:none;
 }
 
-.mainTitle{
- min-width:0;
- overflow:hidden;
-}
+/* مربعات التأشير فوق الصورة */
 
-.mainTitle .bow{
- font-size:clamp(20px,5vw,36px);
-}
-
-.mainTitle h1{
+.tapbox{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ width:4.25%;
+ aspect-ratio:1;
+ border:0;
+ border-radius:28%;
+ background:transparent;
+ padding:0;
  margin:0;
- color:#32113e;
- font-size:clamp(17px,5vw,34px);
- text-shadow:1px 2px white;
- white-space:nowrap;
+ cursor:pointer;
+ z-index:5;
+ -webkit-tap-highlight-color:transparent;
 }
 
-.mainTitle p{
- margin:3px 0;
- font-weight:bold;
- font-size:clamp(8px,2vw,14px);
+.tapbox.checked{
+ background:#713b91;
+ border:2px solid #713b91;
+ box-shadow:0 0 2px white;
 }
 
-.dates{
+.tapbox.checked::after{
+ content:"✓";
+ position:absolute;
+ inset:0;
  display:flex;
  justify-content:center;
  align-items:center;
- gap:4px;
- flex-wrap:wrap;
- margin-top:3px;
-}
-
-.date{
- background:#fffaf0;
- border:1px solid var(--gold);
- border-radius:7px;
- padding:2px 5px;
- font-size:clamp(7px,1.7vw,11px);
- font-weight:bold;
-}
-
-/* الأقسام */
-
-.section{
- min-height:0;
- min-width:0;
- overflow:hidden;
- background:var(--cream);
- border:2px solid var(--gold);
- border-radius:14px;
- padding:5px;
- display:flex;
- flex-direction:column;
-}
-
-.heading{
- text-align:center;
- color:#542078;
- font-size:clamp(11px,2.5vw,18px);
- font-weight:bold;
- padding:2px 0 5px;
- flex-shrink:0;
-}
-
-/* الجدول الأسبوعي */
-
-.weekTable{
- width:100%;
- min-width:0;
- height:0;
- flex:1;
- border-collapse:collapse;
- table-layout:fixed;
- direction:rtl;
-}
-
-.weekTable th,.weekTable td{
- border:1px solid var(--line);
- text-align:center;
- padding:1px;
- overflow:hidden;
-}
-
-.weekTable th{
- background:#e7d1f0;
- color:#351449;
- font-size:clamp(8px,1.9vw,14px);
- line-height:1.2;
-}
-
-.weekTable td{background:#fffdf8}
-
-.weekTable .day{
- background:#ead7f2;
- font-weight:bold;
- width:13%;
- font-size:clamp(9px,2.2vw,15px);
-}
-
-/* مربعات الاختيار */
-
-input[type=checkbox]{
- appearance:none;
- -webkit-appearance:none;
- width:clamp(15px,3.8vw,25px);
- height:clamp(15px,3.8vw,25px);
- border:2px solid #58306f;
- border-radius:6px;
- background:#fff;
- display:inline-grid;
- place-content:center;
- margin:0;
- vertical-align:middle;
- flex-shrink:0;
- cursor:pointer;
-}
-
-input[type=checkbox]:checked{
- background:#713b91;
- border-color:#713b91;
-}
-
-input[type=checkbox]:checked:after{
- content:"✓";
  color:white;
+ font-size:clamp(10px,2.8vw,19px);
  font-weight:bold;
- font-size:15px;
  line-height:1;
 }
 
-/* شريط الإنجاز */
+/* الأزرار السفلية */
 
-.progress{
- height:4px;
- background:#e7d7eb;
- border-radius:10px;
- overflow:hidden;
- margin-top:3px;
- flex-shrink:0;
-}
-
-.progress div{
- height:100%;
- width:0;
- background:#8c55a7;
- transition:.2s;
-}
-
-/* القسم السفلي: أذكار وختمة */
-
-.bottom{
- direction:rtl;
- display:grid;
- grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
- gap:6px;
- min-height:0;
- min-width:0;
- width:100%;
- overflow:hidden;
- align-items:stretch;
-}
-
-.bottom .section{
- padding:4px;
- min-width:0;
- width:100%;
-}
-
-/* ختمة القرآن */
-
-.book{
- flex:1;
+.actions{
  display:flex;
- align-items:center;
- justify-content:space-evenly;
- flex-direction:column;
- min-height:0;
- min-width:0;
- overflow:hidden;
-}
-
-.bookIcon{
- font-size:clamp(30px,8vw,65px);
- line-height:1.1;
-}
-
-.pageTitle{
- font-size:clamp(9px,2.3vw,16px);
- font-weight:bold;
- text-align:center;
-}
-
-.pages{
- display:grid;
- grid-template-columns:repeat(7,minmax(0,1fr));
- gap:4px;
- width:100%;
- min-width:0;
- margin-top:5px;
-}
-
-.page{
- min-width:0;
- height:clamp(25px,4vh,36px);
- border:1px solid #a98db8;
- border-radius:7px;
- background:#fff;
- display:grid;
- place-items:center;
-}
-
-.page input{
- width:clamp(15px,3vw,23px);
- height:clamp(15px,3vw,23px);
- border-radius:6px;
-}
-
-/* جدول الأذكار اليومية */
-
-.adhkarTable{
- width:100%;
- min-width:0;
- height:0;
- flex:1;
- border-collapse:collapse;
- table-layout:fixed;
- direction:rtl;
-}
-
-.adhkarTable td,.adhkarTable th{
- border:1px solid var(--line);
- text-align:center;
- padding:2px 1px;
- overflow:hidden;
-}
-
-.adhkarTable th{
- background:#e7d1f0;
- font-size:clamp(7px,1.5vw,11px);
- line-height:1.25;
- font-weight:bold;
-}
-
-.adhkarTable .name{
- width:25%;
- background:#ead7f2;
- font-size:clamp(8px,1.7vw,12px);
- font-weight:bold;
- line-height:1.4;
- white-space:pre-line;
- overflow-wrap:anywhere;
-}
-
-.adhkarTable td:not(.name){
- background:white;
-}
-
-.adhkarTable input{
- width:clamp(14px,2.8vw,21px);
- height:clamp(14px,2.8vw,21px);
- border-radius:5px;
-}
-
-/* الدعاء */
-
-.prayer{
- display:flex;
- align-items:center;
  justify-content:center;
- text-align:center;
- border:3px double var(--gold);
- border-radius:30px;
- background:linear-gradient(120deg,#f1ddf7,#fff8eb);
- color:#32113e;
- font-weight:bold;
- font-size:clamp(11px,2.8vw,19px);
- line-height:1.4;
- padding:4px 10px;
- min-height:0;
+ align-items:center;
+ gap:10px;
  min-width:0;
- overflow:hidden;
+}
+
+.actionBtn{
+ border:0;
+ border-radius:13px;
+ background:#713b91;
+ color:white;
+ padding:10px 18px;
+ font-family:inherit;
+ font-size:clamp(12px,3.3vw,17px);
+ font-weight:bold;
+ min-width:0;
+ height:42px;
+ cursor:pointer;
+}
+
+.actionBtn:active{
+ background:#542078;
+ transform:scale(.97);
 }
 
 /* الوضع الليلي */
 
-body.dark{background:#191321}
-
-body.dark .section{
- background:#302438;
+body.dark{
+ background:#21172a;
 }
 
-body.dark .weekTable td,
-body.dark .adhkarTable td:not(.name){
- background:#302738;
- color:white;
+body.dark .top{
+ background:#302438;
+ border-color:#654778;
 }
 
-body.dark .prayer{
- background:#302438;
- color:white;
+body.dark .ticker{
+ background:#493450;
+}
+
+body.dark .track{
+ color:#f2d9ff;
 }
 
 body.dark .menu,
@@ -471,64 +244,72 @@ body.dark .menu button{
  color:white;
 }
 
-body.dark .heading{color:#e4c5f3}
-body.dark .sideBox{background:#302438;color:white}
-
-/* الهواتف الصغيرة */
-
-@media(max-width:380px){
-
+@media(max-height:650px){
  .app{
-  grid-template-rows:33px 88px minmax(0,1fr) minmax(0,1.05fr) 52px;
-  gap:3px;
-  padding:3px 3px max(10px,env(safe-area-inset-bottom));
+  grid-template-rows:38px minmax(0,1fr) 38px;
+  gap:2px;
+  padding:2px;
  }
 
- .header{
-  grid-template-columns:minmax(0,.85fr) minmax(0,2fr) minmax(0,.85fr);
+ .menuBtn{
+  height:34px;
+  width:40px;
+  font-size:22px;
  }
 
- .sideBox{font-size:8px}
- .sideBox strong{font-size:10px}
- .mainTitle h1{font-size:17px}
- .mainTitle p{font-size:8px}
- .heading{font-size:10px}
- .weekTable th{font-size:7px}
- .weekTable .day{font-size:8px}
- .adhkarTable th{font-size:7px}
- .adhkarTable .name{font-size:8px}
- .prayer{font-size:10px}
- .bottom{gap:4px}
- .pages{gap:2px}
+ .ticker{height:30px}
+
+ .actionBtn{
+  height:34px;
+  padding:5px 12px;
+ }
 }
 
-/* الشاشات القصيرة */
-
-@media(max-height:700px){
-
- .app{
-  grid-template-rows:32px 76px minmax(0,1fr) minmax(0,1fr) 48px;
-  gap:3px;
-  padding:3px 3px max(9px,env(safe-area-inset-bottom));
+@media(min-width:600px){
+ .poster-stage{
+  height:100%;
  }
-
- .header .bow{display:none}
- .mainTitle p{margin:2px}
- .section{padding:3px}
- .heading{padding:1px 0 3px}
- .prayer{font-size:10px}
- .bookIcon{font-size:30px}
- .page{height:23px}
 }
 
-/* الشاشات الطويلة */
+/* الطباعة */
 
-@media(min-height:850px){
-
- .app{
-  grid-template-rows:40px 115px minmax(0,1fr) minmax(0,1.05fr) 65px;
+@media print{
+ html,body{
+  height:auto;
+  overflow:visible;
+  background:white;
  }
 
+ .app{
+  display:block;
+  height:auto;
+  padding:0;
+ }
+
+ .top,.actions{
+  display:none;
+ }
+
+ .poster-area{
+  display:block;
+  overflow:visible;
+ }
+
+ .poster-stage{
+  width:100%;
+  height:auto;
+  aspect-ratio:2/3;
+  max-width:none;
+ }
+
+ .poster-img{
+  position:absolute;
+ }
+
+ .tapbox.checked{
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+ }
 }
 </style>
 </head>
@@ -549,9 +330,9 @@ body.dark .sideBox{background:#302438;color:white}
 
    <button onclick="toggleTheme()">🌙 الوضع الليلي</button>
 
-   <button onclick="window.print()">🖨️ طباعة</button>
+   <button onclick="printPage()">🖨️ طباعة</button>
 
-   <button onclick="resetAll()">🔄 تصفير علامات الأسبوع</button>
+   <button onclick="resetAll()">🔄 تصفير العلامات</button>
 
   </div>
 
@@ -579,141 +360,34 @@ body.dark .sideBox{background:#302438;color:white}
 
 </div>
 
-<!-- رأس الصفحة -->
+<!-- الصورة الأصلية مع مربعات تفاعلية -->
 
-<header class="header">
+<main class="poster-area">
 
- <div class="sideBox">
-  🌹
-  <strong>كل ذكر</strong>
-  نور لحياتك
-  <strong>💜</strong>
- </div>
+ <div class="poster-stage" id="posterStage">
 
- <div class="mainTitle">
-
-  <div class="bow">🎀</div>
-
-  <h1>وردي الأسبوعي</h1>
-
-  <p>💜 طريق إلى رضا الله ... وراحة للقلب 💜</p>
-
-  <div class="dates">
-
-   <div class="date">🌙 <span id="hijri">--</span></div>
-
-   <div class="date">📅 <span id="miladi">--</span></div>
-
-  </div>
+  <img
+   class="poster-img"
+   src="poster.png?v=4"
+   alt="وردي الأسبوعي"
+   draggable="false"
+  >
 
  </div>
 
- <div class="sideBox">
+</main>
 
-  أسبوع واحد
+<!-- الأزرار -->
 
-  <strong>بداية الأسبوع</strong>
+<div class="actions">
 
-  <strong id="weekDate">--</strong>
+ <button class="actionBtn" onclick="resetAll()">
+  🗑️ تصفير العلامات
+ </button>
 
- </div>
-
-</header>
-
-<!-- الجدول الأسبوعي -->
-
-<section class="section">
-
- <div class="heading">💜 جدول الأوراد الأسبوعية 💜</div>
-
- <table class="weekTable">
-
-  <thead>
-   <tr>
-    <th>اليوم</th>
-    <th>سورة<br>البقرة</th>
-    <th>سورة<br>الواقعة</th>
-    <th>سورة<br>يس</th>
-    <th>سورة<br>تبارك</th>
-    <th>أذكار<br>الصباح</th>
-    <th>أذكار<br>المساء</th>
-   </tr>
-  </thead>
-
-  <tbody id="weeklyRows"></tbody>
-
- </table>
-
- <div class="progress">
-  <div id="weeklyProgress"></div>
- </div>
-
-</section>
-
-<!-- القسم السفلي -->
-
-<div class="bottom">
-
- <!-- الأذكار اليومية -->
-
- <section class="section">
-
-  <div class="heading">💜 أذكار مهمة كل يوم 💜</div>
-
-  <table class="adhkarTable">
-
-   <thead>
-    <tr>
-     <th>الذكر</th>
-     <th>السبت</th>
-     <th>الأحد</th>
-     <th>الاثنين</th>
-     <th>الثلاثاء</th>
-     <th>الأربعاء</th>
-     <th>الخميس</th>
-     <th>الجمعة</th>
-    </tr>
-   </thead>
-
-   <tbody id="adhkarRows"></tbody>
-
-  </table>
-
- </section>
-
- <!-- ختمة القرآن -->
-
- <section class="section">
-
-  <div class="heading">💜 ختمة القرآن الكريم 💜</div>
-
-  <div class="book">
-
-   <div class="pageTitle">صفحتان يومياً</div>
-
-   <div class="bookIcon">📖</div>
-
-   <div class="pageTitle">الصفحات المقروءة</div>
-
-   <div class="pages" id="pages"></div>
-
-   <div class="progress">
-    <div id="pageProgress"></div>
-   </div>
-
-  </div>
-
- </section>
-
-</div>
-
-<!-- الدعاء -->
-
-<div class="prayer">
-
- 🌹 اللهم تقبل مني واجعل القرآن ربيع قلبي،
- واجعل لي من كل دعاء إجابة،
- ومن كل أمنية نصيباً 💜
+ <button class="actionBtn" onclick="printPage()">
+  🖨️ طباعة
+ </button>
 
 </div>
 
@@ -721,17 +395,7 @@ body.dark .sideBox{background:#302438;color:white}
 
 <script>
 
-const days=[
- "الجمعة","السبت","الأحد","الاثنين",
- "الثلاثاء","الأربعاء","الخميس"
-];
-
-const adhkar=[
- ["الاستغفار","5000 مرة"],
- ["الصلاة الإبراهيمية","500 مرة"],
- ["الصلاة على النبي ﷺ","1000 مرة"],
- ["الحمد لله","1000 مرة"]
-];
+/* بداية الأسبوع */
 
 function weekStart(){
 
@@ -745,12 +409,16 @@ function weekStart(){
 
 const start=weekStart();
 
-const wk="wardi_"+start.toLocaleDateString("en-CA");
+const weekKey="wardi_"+start.toLocaleDateString("en-CA");
+
+const stage=document.getElementById("posterStage");
+
+/* حفظ واسترجاع العلامات */
 
 function read(){
 
  try{
-  return JSON.parse(localStorage.getItem(wk))||{};
+  return JSON.parse(localStorage.getItem(weekKey))||{};
  }catch(e){
   return {};
  }
@@ -759,169 +427,136 @@ function read(){
 
 function save(data){
 
- localStorage.setItem(wk,JSON.stringify(data));
+ localStorage.setItem(weekKey,JSON.stringify(data));
 
 }
 
-function checkbox(id,update){
+/* إنشاء مربع تفاعلي */
 
- const input=document.createElement("input");
+function addBox(id,x,y){
 
- input.type="checkbox";
+ const btn=document.createElement("button");
 
- input.checked=!!read()[id];
+ btn.type="button";
+ btn.className="tapbox";
+ btn.style.left=x+"%";
+ btn.style.top=y+"%";
+ btn.setAttribute("aria-label","تأشير");
 
- input.onchange=()=>{
+ const data=read();
 
-  const data=read();
+ if(data[id]){
+  btn.classList.add("checked");
+ }
 
-  data[id]=input.checked;
+ btn.onclick=()=>{
 
-  save(data);
+  const current=read();
 
-  if(update)update();
+  current[id]=!current[id];
+
+  save(current);
+
+  btn.classList.toggle("checked",current[id]);
 
  };
 
- return input;
+ stage.appendChild(btn);
 
 }
 
-/* بناء الجدول الأسبوعي */
+/* مربعات الجدول الأسبوعي */
 
-function buildWeekly(){
+/* مواقع الأعمدة من اليسار إلى اليمين */
 
- const body=document.getElementById("weeklyRows");
+const weeklyX=[
+ 9.2,
+ 23.2,
+ 37.3,
+ 51.4,
+ 65.4,
+ 79.5
+];
 
- days.forEach((day,d)=>{
+/* مواقع الصفوف */
 
-  const tr=document.createElement("tr");
+const weeklyY=[
+ 28.6,
+ 32.4,
+ 36.2,
+ 40.0,
+ 43.8,
+ 47.6,
+ 51.4
+];
 
-  const td=document.createElement("td");
+weeklyY.forEach((y,row)=>{
 
-  td.className="day";
+ weeklyX.forEach((x,col)=>{
 
-  td.textContent=day;
-
-  tr.appendChild(td);
-
-  for(let c=0;c<6;c++){
-
-   const cell=document.createElement("td");
-
-   cell.appendChild(
-    checkbox("w"+d+"_"+c,updateProgress)
-   );
-
-   tr.appendChild(cell);
-
-  }
-
-  body.appendChild(tr);
+  addBox("w"+row+"_"+col,x,y);
 
  });
 
- updateProgress();
+});
 
-}
+/* مربعات أذكار كل يوم */
 
-/* تقدم الأوراد الأسبوعية */
+const adhkarX=[
+ 53.6,
+ 58.3,
+ 63.0,
+ 67.7,
+ 72.3,
+ 77.0,
+ 81.7
+];
 
-function updateProgress(){
+const adhkarY=[
+ 64.0,
+ 68.5,
+ 73.0,
+ 77.5
+];
 
- const data=read();
+adhkarY.forEach((y,row)=>{
 
- let n=0;
+ adhkarX.forEach((x,col)=>{
 
- for(let d=0;d<7;d++){
-
-  for(let c=0;c<6;c++){
-
-   if(data["w"+d+"_"+c])n++;
-
-  }
-
- }
-
- document.getElementById("weeklyProgress").style.width=
- (n/42*100)+"%";
-
-}
-
-/* ختمة القرآن */
-
-function buildPages(){
-
- const holder=document.getElementById("pages");
-
- for(let i=1;i<=14;i++){
-
-  const box=document.createElement("label");
-
-  box.className="page";
-
-  box.appendChild(checkbox("p"+i,updatePages));
-
-  holder.appendChild(box);
-
- }
-
- updatePages();
-
-}
-
-function updatePages(){
-
- const data=read();
-
- let n=0;
-
- for(let i=1;i<=14;i++){
-
-  if(data["p"+i])n++;
-
- }
-
- document.getElementById("pageProgress").style.width=
- (n/14*100)+"%";
-
-}
-
-/* الأذكار اليومية */
-
-function buildAdhkar(){
-
- const body=document.getElementById("adhkarRows");
-
- adhkar.forEach((item,i)=>{
-
-  const tr=document.createElement("tr");
-
-  const name=document.createElement("td");
-
-  name.className="name";
-
-  name.textContent=item[0]+"\n"+item[1];
-
-  tr.appendChild(name);
-
-  for(let d=0;d<7;d++){
-
-   const td=document.createElement("td");
-
-   td.appendChild(checkbox("a"+i+"_"+d));
-
-   tr.appendChild(td);
-
-  }
-
-  body.appendChild(tr);
+  addBox("a"+row+"_"+col,x,y);
 
  });
 
-}
+});
 
-/* القائمة */
+/* مربعات ختمة القرآن */
+
+const pagesX=[
+ 7.5,
+ 14.8,
+ 22.0,
+ 29.2,
+ 36.4,
+ 43.5,
+ 50.6
+];
+
+const pagesY=[
+ 77.2,
+ 80.7
+];
+
+pagesY.forEach((y,row)=>{
+
+ pagesX.forEach((x,col)=>{
+
+  addBox("p"+row+"_"+col,x,y);
+
+ });
+
+});
+
+/* القائمة المنسدلة */
 
 function toggleMenu(){
 
@@ -958,47 +593,27 @@ if(localStorage.getItem("wardi_dark")==="1"){
 
 }
 
-/* تصفير علامات الأسبوع */
+/* تصفير العلامات */
 
 function resetAll(){
 
- if(!confirm("هل تريد تصفير علامات الأسبوع؟"))return;
+ if(!confirm("هل تريد تصفير جميع علامات هذا الأسبوع؟"))return;
 
- localStorage.removeItem(wk);
+ localStorage.removeItem(weekKey);
 
  location.reload();
 
 }
 
-/* التاريخ المباشر */
+/* الطباعة */
 
-function updateDates(){
+function printPage(){
 
- const d=new Date();
+ document.getElementById("menu").classList.remove("show");
 
- document.getElementById("miladi").textContent=
- new Intl.DateTimeFormat("ar-IQ",{
-  day:"numeric",
-  month:"long",
-  year:"numeric"
- }).format(d);
-
- document.getElementById("hijri").textContent=
- new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{
-  day:"numeric",
-  month:"long",
-  year:"numeric"
- }).format(d);
+ window.print();
 
 }
-
-document.getElementById("weekDate").textContent=
- start.toLocaleDateString("en-GB");
-
-buildWeekly();
-buildPages();
-buildAdhkar();
-updateDates();
 
 </script>
 
