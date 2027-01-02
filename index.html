@@ -26,8 +26,8 @@ html,body{
  height:100dvh;
  display:grid;
  grid-template-rows:48px minmax(0,1fr) 48px;
- gap:4px;
- padding:4px 4px max(4px,env(safe-area-inset-bottom));
+ gap:5px;
+ padding:5px;
  overflow:hidden;
 }
 
@@ -39,14 +39,15 @@ html,body{
  gap:7px;
  padding:3px 6px;
  border:1px solid #d4b5df;
- border-radius:16px;
+ border-radius:17px;
  background:#f3e5f8;
  min-width:0;
+ z-index:10;
 }
 
 .menuWrap{
  position:relative;
- z-index:20;
+ z-index:30;
  flex-shrink:0;
 }
 
@@ -65,14 +66,14 @@ html,body{
  display:none;
  position:absolute;
  right:0;
- top:48px;
- width:200px;
+ top:47px;
+ width:205px;
  padding:5px;
  background:white;
  border:2px solid #bd913c;
  border-radius:12px;
  box-shadow:0 5px 20px #0003;
- z-index:50;
+ z-index:100;
 }
 
 .menu.show{display:block}
@@ -88,6 +89,7 @@ html,body{
  text-align:right;
  font-family:inherit;
  font-size:14px;
+ cursor:pointer;
 }
 
 .menu button:active{background:#eadcf3}
@@ -122,14 +124,14 @@ html,body{
  to{transform:translateX(-50%)}
 }
 
-/* مساحة الصورة */
+/* الصورة */
 
 .poster-area{
  min-height:0;
  min-width:0;
  display:flex;
- align-items:center;
  justify-content:center;
+ align-items:center;
  overflow:hidden;
 }
 
@@ -137,7 +139,7 @@ html,body{
  position:relative;
  height:100%;
  width:auto;
- aspect-ratio:2/3;
+ aspect-ratio:11 / 20;
  max-width:100%;
  max-height:100%;
  flex-shrink:1;
@@ -151,10 +153,10 @@ html,body{
  object-fit:fill;
  display:block;
  user-select:none;
- -webkit-user-drag:none;
+ pointer-events:none;
 }
 
-/* مربعات التأشير فوق الصورة */
+/* مربعات التأشير */
 
 .tapbox{
  position:absolute;
@@ -174,7 +176,6 @@ html,body{
 .tapbox.checked{
  background:#713b91;
  border:2px solid #713b91;
- box-shadow:0 0 2px white;
 }
 
 .tapbox.checked::after{
@@ -182,15 +183,15 @@ html,body{
  position:absolute;
  inset:0;
  display:flex;
- justify-content:center;
  align-items:center;
+ justify-content:center;
  color:white;
- font-size:clamp(10px,2.8vw,19px);
+ font-size:clamp(11px,2.8vw,19px);
  font-weight:bold;
  line-height:1;
 }
 
-/* الأزرار السفلية */
+/* أزرار الأسفل */
 
 .actions{
  display:flex;
@@ -202,16 +203,16 @@ html,body{
 
 .actionBtn{
  border:0;
- border-radius:13px;
+ border-radius:14px;
  background:#713b91;
  color:white;
- padding:10px 18px;
+ padding:8px 17px;
  font-family:inherit;
- font-size:clamp(12px,3.3vw,17px);
+ font-size:clamp(12px,3.2vw,17px);
  font-weight:bold;
- min-width:0;
- height:42px;
+ height:43px;
  cursor:pointer;
+ white-space:nowrap;
 }
 
 .actionBtn:active{
@@ -221,22 +222,15 @@ html,body{
 
 /* الوضع الليلي */
 
-body.dark{
- background:#21172a;
-}
+body.dark{background:#21172a}
 
 body.dark .top{
  background:#302438;
  border-color:#654778;
 }
 
-body.dark .ticker{
- background:#493450;
-}
-
-body.dark .track{
- color:#f2d9ff;
-}
+body.dark .ticker{background:#493450}
+body.dark .track{color:#f2d9ff}
 
 body.dark .menu,
 body.dark .menu button{
@@ -247,34 +241,34 @@ body.dark .menu button{
 @media(max-height:650px){
  .app{
   grid-template-rows:38px minmax(0,1fr) 38px;
-  gap:2px;
-  padding:2px;
+  gap:3px;
+  padding:3px;
  }
 
  .menuBtn{
-  height:34px;
+  height:33px;
   width:40px;
   font-size:22px;
  }
 
- .ticker{height:30px}
+ .ticker{height:29px}
 
  .actionBtn{
-  height:34px;
-  padding:5px 12px;
- }
-}
-
-@media(min-width:600px){
- .poster-stage{
-  height:100%;
+  height:33px;
+  padding:4px 12px;
  }
 }
 
 /* الطباعة */
 
+@page{
+ size:A4 portrait;
+ margin:5mm;
+}
+
 @media print{
  html,body{
+  width:100%;
   height:auto;
   overflow:visible;
   background:white;
@@ -282,33 +276,42 @@ body.dark .menu button{
 
  .app{
   display:block;
+  width:100%;
   height:auto;
   padding:0;
  }
 
  .top,.actions{
-  display:none;
+  display:none!important;
  }
 
  .poster-area{
   display:block;
   overflow:visible;
+  width:100%;
  }
 
  .poster-stage{
-  width:100%;
-  height:auto;
-  aspect-ratio:2/3;
-  max-width:none;
+  width:auto;
+  height:277mm;
+  max-width:100%;
+  max-height:277mm;
+  aspect-ratio:11 / 20;
+  margin:auto;
  }
 
  .poster-img{
   position:absolute;
  }
 
- .tapbox.checked{
+ .tapbox{
   print-color-adjust:exact;
   -webkit-print-color-adjust:exact;
+ }
+
+ .tapbox.checked{
+  background:#713b91!important;
+  border:2px solid #713b91!important;
  }
 }
 </style>
@@ -318,7 +321,7 @@ body.dark .menu button{
 
 <div class="app">
 
-<!-- الشريط المتحرك والقائمة -->
+<!-- القائمة والشريط -->
 
 <div class="top">
 
@@ -332,7 +335,7 @@ body.dark .menu button{
 
    <button onclick="printPage()">🖨️ طباعة</button>
 
-   <button onclick="resetAll()">🔄 تصفير العلامات</button>
+   <button onclick="resetAll()">🗑️ تصفير العلامات</button>
 
   </div>
 
@@ -360,7 +363,7 @@ body.dark .menu button{
 
 </div>
 
-<!-- الصورة الأصلية مع مربعات تفاعلية -->
+<!-- التصميم الرئيسي -->
 
 <main class="poster-area">
 
@@ -368,7 +371,7 @@ body.dark .menu button{
 
   <img
    class="poster-img"
-   src="poster.png?v=4"
+   src="poster.png"
    alt="وردي الأسبوعي"
    draggable="false"
   >
@@ -381,12 +384,12 @@ body.dark .menu button{
 
 <div class="actions">
 
- <button class="actionBtn" onclick="resetAll()">
-  🗑️ تصفير العلامات
- </button>
-
  <button class="actionBtn" onclick="printPage()">
   🖨️ طباعة
+ </button>
+
+ <button class="actionBtn" onclick="resetAll()">
+  🗑️ تصفير العلامات
  </button>
 
 </div>
@@ -395,7 +398,7 @@ body.dark .menu button{
 
 <script>
 
-/* بداية الأسبوع */
+/* مفتاح حفظ كل أسبوع */
 
 function weekStart(){
 
@@ -413,7 +416,7 @@ const weekKey="wardi_"+start.toLocaleDateString("en-CA");
 
 const stage=document.getElementById("posterStage");
 
-/* حفظ واسترجاع العلامات */
+/* استرجاع البيانات */
 
 function read(){
 
@@ -425,15 +428,17 @@ function read(){
 
 }
 
+/* حفظ البيانات */
+
 function save(data){
 
  localStorage.setItem(weekKey,JSON.stringify(data));
 
 }
 
-/* إنشاء مربع تفاعلي */
+/* إنشاء مربع التأشير */
 
-function addBox(id,x,y){
+function addBox(id,x,y,size){
 
  const btn=document.createElement("button");
 
@@ -441,23 +446,22 @@ function addBox(id,x,y){
  btn.className="tapbox";
  btn.style.left=x+"%";
  btn.style.top=y+"%";
+ btn.style.width=size+"%";
  btn.setAttribute("aria-label","تأشير");
 
- const data=read();
-
- if(data[id]){
+ if(read()[id]){
   btn.classList.add("checked");
  }
 
  btn.onclick=()=>{
 
-  const current=read();
+  const data=read();
 
-  current[id]=!current[id];
+  data[id]=!data[id];
 
-  save(current);
+  save(data);
 
-  btn.classList.toggle("checked",current[id]);
+  btn.classList.toggle("checked",data[id]);
 
  };
 
@@ -467,63 +471,59 @@ function addBox(id,x,y){
 
 /* مربعات الجدول الأسبوعي */
 
-/* مواقع الأعمدة من اليسار إلى اليمين */
-
 const weeklyX=[
  9.2,
- 23.2,
- 37.3,
- 51.4,
- 65.4,
- 79.5
+ 23.4,
+ 36.6,
+ 50.1,
+ 63.9,
+ 77.1
 ];
 
-/* مواقع الصفوف */
-
 const weeklyY=[
- 28.6,
- 32.4,
- 36.2,
- 40.0,
- 43.8,
- 47.6,
- 51.4
+ 29.2,
+ 33.1,
+ 37.2,
+ 41.0,
+ 45.0,
+ 48.8,
+ 52.9
 ];
 
 weeklyY.forEach((y,row)=>{
 
  weeklyX.forEach((x,col)=>{
 
-  addBox("w"+row+"_"+col,x,y);
+  addBox("w"+row+"_"+col,x,y,4.25);
 
  });
 
 });
 
-/* مربعات أذكار كل يوم */
+/* مربعات الأذكار اليومية */
 
 const adhkarX=[
- 53.6,
- 58.3,
- 63.0,
- 67.7,
- 72.3,
- 77.0,
- 81.7
+ 55.0,
+ 59.6,
+ 64.3,
+ 69.0,
+ 73.8,
+ 78.5,
+ 83.0
 ];
 
 const adhkarY=[
- 64.0,
- 68.5,
- 73.0,
- 77.5
+ 65.5,
+ 69.6,
+ 73.7,
+ 78.2
 ];
 
 adhkarY.forEach((y,row)=>{
 
  adhkarX.forEach((x,col)=>{
 
-  addBox("a"+row+"_"+col,x,y);
+  addBox("a"+row+"_"+col,x,y,3.6);
 
  });
 
@@ -532,31 +532,31 @@ adhkarY.forEach((y,row)=>{
 /* مربعات ختمة القرآن */
 
 const pagesX=[
- 7.5,
- 14.8,
- 22.0,
- 29.2,
- 36.4,
- 43.5,
- 50.6
+ 7.6,
+ 13.8,
+ 20.0,
+ 26.3,
+ 32.4,
+ 38.7,
+ 44.5
 ];
 
 const pagesY=[
- 77.2,
- 80.7
+ 79.0,
+ 82.3
 ];
 
 pagesY.forEach((y,row)=>{
 
  pagesX.forEach((x,col)=>{
 
-  addBox("p"+row+"_"+col,x,y);
+  addBox("p"+row+"_"+col,x,y,4.5);
 
  });
 
 });
 
-/* القائمة المنسدلة */
+/* فتح وإغلاق القائمة */
 
 function toggleMenu(){
 
@@ -597,11 +597,25 @@ if(localStorage.getItem("wardi_dark")==="1"){
 
 function resetAll(){
 
- if(!confirm("هل تريد تصفير جميع علامات هذا الأسبوع؟"))return;
+ const answer=confirm(
+  "هل أنت متأكد من تصفير جميع علامات هذا الأسبوع؟"
+ );
 
- localStorage.removeItem(weekKey);
+ if(!answer)return;
 
- location.reload();
+ try{
+
+  localStorage.removeItem(weekKey);
+
+  stage.querySelectorAll(".tapbox").forEach(box=>{
+   box.classList.remove("checked");
+  });
+
+ }catch(e){
+
+  alert("تعذر تصفير العلامات.");
+
+ }
 
 }
 
