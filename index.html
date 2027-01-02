@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#ead5f3">
-<title>وردي الأسبوعي</title>
+<title>أذكاري - وردي الأسبوعي</title>
 
 <style>
 *{box-sizing:border-box}
@@ -18,56 +18,74 @@
  --line:#bba5c2;
 }
 html,body{
- margin:0;width:100%;height:100%;
+ margin:0;
+ width:100%;
+ height:100%;
  overflow:hidden;
  font-family:Tahoma,Arial,sans-serif;
- background:#f8effb;color:var(--dark);
+ background:#f8effb;
+ color:var(--dark);
 }
 button{font-family:inherit}
 .app{
- width:100%;height:100dvh;
+ width:100%;
  height:100vh;
+ height:100dvh;
  display:grid;
- grid-template-rows:40px 112px minmax(0,1fr) minmax(0,1.12fr) 85px;
+ grid-template-rows:38px 105px minmax(0,1fr) minmax(0,1.05fr) 70px;
  gap:5px;
  padding:5px;
  overflow:hidden;
+ min-width:0;
 }
 .top{
- display:flex;align-items:center;gap:7px;
- background:#f3e5f8;border:1px solid #d4b5df;
- border-radius:14px;padding:4px 6px;
+ display:flex;
+ align-items:center;
+ gap:7px;
+ background:#f3e5f8;
+ border:1px solid #d4b5df;
+ border-radius:14px;
+ padding:3px 6px;
  min-height:0;
+ min-width:0;
 }
-.menuWrap{position:relative;z-index:20}
+.menuWrap{position:relative;z-index:20;flex-shrink:0}
 .menuBtn{
- width:42px;height:36px;border:0;
- border-radius:10px;background:var(--purple);
+ width:42px;height:34px;
+ border:0;border-radius:10px;
+ background:var(--purple);
  color:white;font-size:24px;
 }
 .menu{
- display:none;position:absolute;right:0;top:40px;
- background:white;border:2px solid var(--gold);
- border-radius:10px;padding:5px;width:190px;
- box-shadow:0 5px 20px #0003;z-index:50;
+ display:none;
+ position:absolute;right:0;top:39px;
+ background:white;
+ border:2px solid var(--gold);
+ border-radius:10px;
+ padding:5px;width:190px;
+ box-shadow:0 5px 20px #0003;
+ z-index:50;
 }
 .menu.show{display:block}
 .menu button{
- width:100%;padding:10px;border:0;
- background:white;color:var(--dark);
+ width:100%;padding:10px;
+ border:0;background:white;
+ color:var(--dark);
  text-align:right;border-radius:6px;
 }
 .menu button:hover{background:#f1e3f5}
 .ticker{
- flex:1;min-width:0;height:32px;
+ flex:1;min-width:0;height:30px;
  overflow:hidden;border-radius:9px;
- background:#eadcf3;display:flex;align-items:center;
+ background:#eadcf3;
+ display:flex;align-items:center;
 }
 .track{
  display:flex;align-items:center;
- width:max-content;white-space:nowrap;
+ width:max-content;
+ white-space:nowrap;
  animation:marquee 35s linear infinite;
- font-size:clamp(12px,2.5vw,17px);
+ font-size:clamp(11px,2.5vw,17px);
  font-weight:bold;color:#542078;
 }
 .track span{padding:0 12px}
@@ -77,168 +95,252 @@ button{font-family:inherit}
  to{transform:translateX(-50%)}
 }
 .header{
- position:relative;overflow:hidden;
+ min-width:0;
+ overflow:hidden;
  border:2px solid var(--gold);
  border-radius:17px;
  background:linear-gradient(120deg,#edcef5,#fff8ef,#e4c2ed);
  display:grid;
- grid-template-columns:1fr 2.2fr 1fr;
- align-items:center;text-align:center;
- padding:5px;
- min-height:0;
+ grid-template-columns:minmax(0,.9fr) minmax(0,2.2fr) minmax(0,.9fr);
+ align-items:center;
+ text-align:center;
+ padding:4px;
 }
 .sideBox{
- background:#fffaf0;border:1px solid var(--gold);
+ min-width:0;
+ overflow:hidden;
+ background:#fffaf0;
+ border:1px solid var(--gold);
  border-radius:45% 45% 35% 35%;
- padding:5px 2px;
+ padding:4px 2px;
  font-weight:bold;
- font-size:clamp(9px,2.2vw,14px);
+ font-size:clamp(8px,2.1vw,14px);
  line-height:1.5;
 }
 .sideBox strong{
- display:block;color:#542078;
- font-size:clamp(11px,2.7vw,17px);
+ display:block;
+ color:#542078;
+ font-size:clamp(10px,2.5vw,17px);
 }
-.mainTitle{min-width:0}
-.mainTitle .bow{font-size:clamp(22px,5vw,40px)}
+.mainTitle{
+ min-width:0;
+ overflow:hidden;
+}
+.mainTitle .bow{font-size:clamp(20px,5vw,36px)}
 .mainTitle h1{
- margin:0;color:#32113e;
- font-size:clamp(20px,5vw,38px);
+ margin:0;
+ color:#32113e;
+ font-size:clamp(17px,5vw,34px);
  text-shadow:1px 2px white;
+ white-space:nowrap;
 }
 .mainTitle p{
- margin:3px 0;font-weight:bold;
- font-size:clamp(9px,2.2vw,15px);
+ margin:3px 0;
+ font-weight:bold;
+ font-size:clamp(8px,2vw,14px);
 }
 .dates{
- display:flex;justify-content:center;
- gap:5px;flex-wrap:wrap;margin-top:4px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:4px;
+ flex-wrap:wrap;
+ margin-top:3px;
 }
 .date{
- background:#fffaf0;border:1px solid var(--gold);
- border-radius:7px;padding:3px 7px;
- font-size:clamp(8px,1.7vw,11px);
+ background:#fffaf0;
+ border:1px solid var(--gold);
+ border-radius:7px;
+ padding:2px 5px;
+ font-size:clamp(7px,1.7vw,11px);
  font-weight:bold;
 }
 .section{
- min-height:0;overflow:hidden;
+ min-height:0;
+ min-width:0;
+ overflow:hidden;
  background:var(--cream);
  border:2px solid var(--gold);
- border-radius:14px;padding:5px;
- display:flex;flex-direction:column;
+ border-radius:14px;
+ padding:5px;
+ display:flex;
+ flex-direction:column;
 }
 .heading{
- text-align:center;color:#542078;
- font-size:clamp(12px,2.6vw,18px);
- font-weight:bold;padding:2px 0 4px;
+ text-align:center;
+ color:#542078;
+ font-size:clamp(11px,2.5vw,18px);
+ font-weight:bold;
+ padding:2px 0 4px;
  flex-shrink:0;
 }
 .weekTable{
- width:100%;height:100%;
- border-collapse:collapse;table-layout:fixed;
+ width:100%;
+ min-width:0;
+ height:0;
+ flex:1;
+ border-collapse:collapse;
+ table-layout:fixed;
+ direction:rtl;
 }
 .weekTable th,.weekTable td{
  border:1px solid var(--line);
- text-align:center;padding:1px;
+ text-align:center;
+ padding:1px;
+ overflow:hidden;
 }
 .weekTable th{
- background:#e7d1f0;color:#351449;
- font-size:clamp(9px,2vw,14px);
+ background:#e7d1f0;
+ color:#351449;
+ font-size:clamp(8px,1.9vw,14px);
  line-height:1.2;
 }
-.weekTable td{
- background:#fffdf8;
-}
+.weekTable td{background:#fffdf8}
 .weekTable .day{
- background:#ead7f2;font-weight:bold;
- width:13%;font-size:clamp(10px,2.3vw,15px);
+ background:#ead7f2;
+ font-weight:bold;
+ width:13%;
+ font-size:clamp(9px,2.2vw,15px);
 }
 input[type=checkbox]{
- appearance:none;-webkit-appearance:none;
- width:clamp(17px,3.8vw,25px);
- height:clamp(17px,3.8vw,25px);
+ appearance:none;
+ -webkit-appearance:none;
+ width:clamp(15px,3.8vw,25px);
+ height:clamp(15px,3.8vw,25px);
  border:2px solid #58306f;
- border-radius:6px;background:#fff;
- display:inline-grid;place-content:center;
- margin:0;vertical-align:middle;
+ border-radius:6px;
+ background:#fff;
+ display:inline-grid;
+ place-content:center;
+ margin:0;
+ vertical-align:middle;
+ flex-shrink:0;
 }
 input[type=checkbox]:checked{
- background:#713b91;border-color:#713b91;
+ background:#713b91;
+ border-color:#713b91;
 }
 input[type=checkbox]:checked:after{
- content:"✓";color:white;font-weight:bold;
- font-size:16px;
+ content:"✓";
+ color:white;
+ font-weight:bold;
+ font-size:15px;
+}
+.progress{
+ height:4px;
+ background:#e7d7eb;
+ border-radius:10px;
+ overflow:hidden;
+ margin-top:3px;
+ flex-shrink:0;
+}
+.progress div{
+ height:100%;
+ width:0;
+ background:#8c55a7;
+ transition:.2s;
 }
 .bottom{
- display:grid;grid-template-columns:1fr 1fr;
- gap:5px;min-height:0;
-}
-.bottom .section{padding:4px}
-.book{
- flex:1;display:flex;align-items:center;
- justify-content:center;flex-direction:column;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:5px;
  min-height:0;
+ min-width:0;
+ width:100%;
+ overflow:hidden;
+}
+.bottom .section{
+ padding:4px;
+ min-width:0;
+ width:100%;
+}
+.book{
+ flex:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ min-height:0;
+ min-width:0;
+ overflow:hidden;
 }
 .bookIcon{
- font-size:clamp(35px,9vw,75px);
+ font-size:clamp(30px,8vw,65px);
  line-height:1.1;
 }
 .pageTitle{
- font-size:clamp(10px,2.5vw,17px);
- font-weight:bold;text-align:center;
+ font-size:clamp(9px,2.3vw,16px);
+ font-weight:bold;
+ text-align:center;
 }
 .pages{
- display:grid;grid-template-columns:repeat(7,1fr);
- gap:3px;width:100%;margin-top:5px;
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:3px;
+ width:100%;
+ min-width:0;
+ margin-top:5px;
 }
 .page{
- height:clamp(22px,4.2vh,39px);
- border:1px solid #a98db8;border-radius:7px;
- background:#fff;display:grid;place-items:center;
+ min-width:0;
+ height:clamp(20px,4vh,35px);
+ border:1px solid #a98db8;
+ border-radius:7px;
+ background:#fff;
+ display:grid;
+ place-items:center;
 }
-.page input{width:75%;height:75%}
+.page input{width:70%;height:70%}
 .adhkarTable{
- width:100%;height:100%;
- border-collapse:collapse;table-layout:fixed;
+ width:100%;
+ min-width:0;
+ height:0;
+ flex:1;
+ border-collapse:collapse;
+ table-layout:fixed;
+ direction:rtl;
 }
 .adhkarTable td,.adhkarTable th{
  border:1px solid var(--line);
- text-align:center;padding:1px;
+ text-align:center;
+ padding:1px 0;
+ overflow:hidden;
 }
 .adhkarTable th{
- background:#e7d1f0;font-size:clamp(7px,1.5vw,10px);
+ background:#e7d1f0;
+ font-size:clamp(6px,1.45vw,10px);
+ line-height:1.2;
 }
 .adhkarTable .name{
- width:24%;background:#ead7f2;
- font-size:clamp(8px,1.7vw,12px);
- font-weight:bold;line-height:1.4;
+ width:25%;
+ background:#ead7f2;
+ font-size:clamp(7px,1.65vw,12px);
+ font-weight:bold;
+ line-height:1.4;
+ white-space:normal;
 }
 .adhkarTable td:not(.name){background:white}
 .adhkarTable input{
- width:clamp(13px,3vw,21px);
- height:clamp(13px,3vw,21px);
+ width:clamp(12px,2.8vw,21px);
+ height:clamp(12px,2.8vw,21px);
  border-radius:5px;
 }
 .prayer{
- display:flex;align-items:center;justify-content:center;
+ display:flex;
+ align-items:center;
+ justify-content:center;
  text-align:center;
  border:3px double var(--gold);
- border-radius:35px;
+ border-radius:30px;
  background:linear-gradient(120deg,#f1ddf7,#fff8eb);
  color:#32113e;
  font-weight:bold;
- font-size:clamp(12px,3vw,20px);
- line-height:1.6;padding:5px 12px;
- min-height:0;overflow:hidden;
-}
-.progress{
- height:5px;background:#e7d7eb;
- border-radius:10px;overflow:hidden;
- margin-top:3px;flex-shrink:0;
-}
-.progress div{
- height:100%;width:0;
- background:#8c55a7;transition:.2s;
+ font-size:clamp(11px,2.8vw,19px);
+ line-height:1.5;
+ padding:4px 10px;
+ min-height:0;
+ min-width:0;
+ overflow:hidden;
 }
 body.dark{background:#191321}
 body.dark .section{background:#302438}
@@ -249,34 +351,43 @@ body.dark .menu,body.dark .menu button{
  background:#302438;color:white;
 }
 body.dark .heading{color:#e4c5f3}
+body.dark .sideBox{background:#302438;color:white}
 
-/* ضبط الشاشة الصغيرة */
-@media(max-width:450px){
+/* هواتف صغيرة */
+@media(max-width:380px){
  .app{
-  grid-template-rows:37px 100px minmax(0,1fr)
-  minmax(0,1.08fr) 75px;
-  gap:4px;padding:4px;
+  grid-template-rows:35px 95px minmax(0,1fr)
+  minmax(0,1.05fr) 62px;
+  gap:3px;padding:3px;
  }
- .header{grid-template-columns:.9fr 2fr .9fr}
- .sideBox{font-size:9px}
- .mainTitle h1{font-size:clamp(19px,5.5vw,25px)}
- .mainTitle .bow{font-size:25px}
- .section{padding:3px}
- .heading{font-size:12px}
- .weekTable th{font-size:9px}
- .weekTable .day{font-size:10px}
- .adhkarTable .name{font-size:8px}
- .prayer{font-size:12px}
-}
-@media(min-height:850px){
- .app{grid-template-rows:42px 125px minmax(0,1fr)
- minmax(0,1.12fr) 95px}
+ .header{
+  grid-template-columns:minmax(0,.85fr) minmax(0,2fr) minmax(0,.85fr);
+ }
+ .sideBox{font-size:8px}
+ .sideBox strong{font-size:10px}
+ .mainTitle h1{font-size:17px}
+ .mainTitle p{font-size:8px}
+ .heading{font-size:10px}
+ .weekTable th{font-size:7px}
+ .weekTable .day{font-size:8px}
+ .adhkarTable th{font-size:6px}
+ .adhkarTable .name{font-size:7px}
+ .prayer{font-size:10px}
 }
 @media(max-height:700px){
- .app{grid-template-rows:34px 85px minmax(0,1fr)
- minmax(0,1fr) 62px;gap:3px;padding:3px}
+ .app{
+  grid-template-rows:32px 78px minmax(0,1fr)
+  minmax(0,1fr) 52px;
+  gap:3px;padding:3px;
+ }
  .header .bow{display:none}
- .prayer{font-size:11px}
+ .prayer{font-size:10px}
+}
+@media(min-height:850px){
+ .app{
+  grid-template-rows:40px 115px minmax(0,1fr)
+  minmax(0,1.05fr) 75px;
+ }
 }
 </style>
 </head>
@@ -284,7 +395,7 @@ body.dark .heading{color:#e4c5f3}
 <body>
 <div class="app">
 
-<!-- القائمة والشريط -->
+<!-- الشريط العلوي -->
 <div class="top">
  <div class="menuWrap">
   <button class="menuBtn" onclick="toggleMenu()">☰</button>
@@ -310,7 +421,7 @@ body.dark .heading{color:#e4c5f3}
  </div>
 </div>
 
-<!-- رأس الواجهة -->
+<!-- رأس الصفحة -->
 <header class="header">
  <div class="sideBox">
   🌹
@@ -356,7 +467,7 @@ body.dark .heading{color:#e4c5f3}
  <div class="progress"><div id="weeklyProgress"></div></div>
 </section>
 
-<!-- ختمة القرآن والأذكار -->
+<!-- القسم السفلي -->
 <div class="bottom">
 
  <section class="section">
@@ -401,7 +512,11 @@ body.dark .heading{color:#e4c5f3}
 </div>
 
 <script>
-const days=["الجمعة","السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
+const days=[
+ "الجمعة","السبت","الأحد","الاثنين",
+ "الثلاثاء","الأربعاء","الخميس"
+];
+
 const adhkar=[
  ["الاستغفار","5000 مرة"],
  ["الصلاة الإبراهيمية","500 مرة"],
@@ -414,18 +529,25 @@ function weekStart(){
  d.setDate(d.getDate()-(d.getDay()+2)%7);
  return d;
 }
+
 const start=weekStart();
 const wk="wardi_"+start.toLocaleDateString("en-CA");
 
 function read(){
- try{return JSON.parse(localStorage.getItem(wk))||{}}
- catch(e){return {}}
+ try{
+  return JSON.parse(localStorage.getItem(wk))||{};
+ }catch(e){return {}}
 }
-function save(data){localStorage.setItem(wk,JSON.stringify(data))}
+
+function save(data){
+ localStorage.setItem(wk,JSON.stringify(data));
+}
+
 function checkbox(id,update){
  const input=document.createElement("input");
  input.type="checkbox";
  input.checked=!!read()[id];
+
  input.onchange=()=>{
   const data=read();
   data[id]=input.checked;
@@ -437,33 +559,44 @@ function checkbox(id,update){
 
 function buildWeekly(){
  const body=document.getElementById("weeklyRows");
+
  days.forEach((day,d)=>{
   const tr=document.createElement("tr");
   const td=document.createElement("td");
+
   td.className="day";
   td.textContent=day;
   tr.appendChild(td);
+
   for(let c=0;c<6;c++){
    const cell=document.createElement("td");
-   cell.appendChild(checkbox("w"+d+"_"+c,updateProgress));
+   cell.appendChild(
+    checkbox("w"+d+"_"+c,updateProgress)
+   );
    tr.appendChild(cell);
   }
   body.appendChild(tr);
  });
+
  updateProgress();
 }
 
 function updateProgress(){
  const data=read();
  let n=0;
- for(let d=0;d<7;d++)
-  for(let c=0;c<6;c++)
+
+ for(let d=0;d<7;d++){
+  for(let c=0;c<6;c++){
    if(data["w"+d+"_"+c])n++;
- document.getElementById("weeklyProgress").style.width=(n/42*100)+"%";
+  }
+ }
+ document.getElementById("weeklyProgress").style.width=
+ (n/42*100)+"%";
 }
 
 function buildPages(){
  const holder=document.getElementById("pages");
+
  for(let i=1;i<=14;i++){
   const box=document.createElement("label");
   box.className="page";
@@ -472,21 +605,29 @@ function buildPages(){
  }
  updatePages();
 }
+
 function updatePages(){
  const data=read();
  let n=0;
- for(let i=1;i<=14;i++)if(data["p"+i])n++;
- document.getElementById("pageProgress").style.width=(n/14*100)+"%";
+
+ for(let i=1;i<=14;i++){
+  if(data["p"+i])n++;
+ }
+ document.getElementById("pageProgress").style.width=
+ (n/14*100)+"%";
 }
 
 function buildAdhkar(){
  const body=document.getElementById("adhkarRows");
+
  adhkar.forEach((item,i)=>{
   const tr=document.createElement("tr");
   const name=document.createElement("td");
+
   name.className="name";
   name.textContent=item[0]+"\n"+item[1];
   tr.appendChild(name);
+
   for(let d=0;d<7;d++){
    const td=document.createElement("td");
    td.appendChild(checkbox("a"+i+"_"+d));
@@ -499,17 +640,24 @@ function buildAdhkar(){
 function toggleMenu(){
  document.getElementById("menu").classList.toggle("show");
 }
+
 document.addEventListener("click",e=>{
- if(!e.target.closest(".menuWrap"))
- document.getElementById("menu").classList.remove("show");
+ if(!e.target.closest(".menuWrap")){
+  document.getElementById("menu").classList.remove("show");
+ }
 });
+
 function toggleTheme(){
  document.body.classList.toggle("dark");
- localStorage.setItem("wardi_dark",
- document.body.classList.contains("dark")?"1":"0");
+ localStorage.setItem(
+  "wardi_dark",
+  document.body.classList.contains("dark")?"1":"0"
+ );
 }
-if(localStorage.getItem("wardi_dark")==="1")
+
+if(localStorage.getItem("wardi_dark")==="1"){
  document.body.classList.add("dark");
+}
 
 function resetAll(){
  if(!confirm("هل تريد تصفير علامات الأسبوع؟"))return;
@@ -519,15 +667,18 @@ function resetAll(){
 
 function updateDates(){
  const d=new Date();
+
  document.getElementById("miladi").textContent=
  new Intl.DateTimeFormat("ar-IQ",{
- day:"numeric",month:"numeric",year:"numeric"
+  day:"numeric",month:"long",year:"numeric"
  }).format(d);
+
  document.getElementById("hijri").textContent=
  new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{
- day:"numeric",month:"numeric",year:"numeric"
+  day:"numeric",month:"long",year:"numeric"
  }).format(d);
 }
+
 document.getElementById("weekDate").textContent=
  start.toLocaleDateString("en-GB");
 
